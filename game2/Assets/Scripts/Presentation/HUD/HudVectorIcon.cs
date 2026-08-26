@@ -1,0 +1,219 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+public enum HudIconType
+{
+    Move,
+    Attack,
+    EndTurn,
+    Damage,
+    Kick,
+    Grenade,
+    Hunker,
+    Equipment
+}
+
+[RequireComponent(typeof(CanvasRenderer))]
+public class HudVectorIcon : MaskableGraphic
+{
+    [SerializeField] private HudIconType iconType = HudIconType.Move;
+    [SerializeField] private float thickness = 5f;
+
+    public HudIconType IconType
+    {
+        get => iconType;
+        set
+        {
+            iconType = value;
+            SetVerticesDirty();
+        }
+    }
+
+    protected override void OnPopulateMesh(VertexHelper vh)
+    {
+        vh.Clear();
+
+        Rect rect = GetPixelAdjustedRect();
+        Vector2 center = rect.center;
+        float size = Mathf.Min(rect.width, rect.height);
+        float stroke = Mathf.Max(2f, thickness * size / 64f);
+        Color32 tint = color;
+
+        switch (iconType)
+        {
+            case HudIconType.Move:
+                DrawMove(vh, center, size, stroke, tint);
+                break;
+            case HudIconType.Attack:
+                DrawAttack(vh, center, size, stroke, tint);
+                break;
+            case HudIconType.Damage:
+                DrawDamage(vh, center, size, tint);
+                break;
+            case HudIconType.Kick:
+                DrawKick(vh, center, size, stroke, tint);
+                break;
+            case HudIconType.Grenade:
+                DrawGrenade(vh, center, size, stroke, tint);
+                break;
+            case HudIconType.Hunker:
+                DrawHunker(vh, center, size, stroke, tint);
+                break;
+            case HudIconType.Equipment:
+                DrawEquipment(vh, center, size, stroke, tint);
+                break;
+            default:
+                DrawEndTurn(vh, center, size, stroke, tint);
+                break;
+        }
+    }
+
+    private static void DrawMove(VertexHelper vh, Vector2 center, float size, float stroke, Color32 tint)
+    {
+        float reach = size * 0.34f;
+        DrawArrow(vh, center, Vector2.up, reach, stroke, tint);
+        DrawArrow(vh, center, Vector2.down, reach, stroke, tint);
+        DrawArrow(vh, center, Vector2.left, reach, stroke, tint);
+        DrawArrow(vh, center, Vector2.right, reach, stroke, tint);
+    }
+
+    private static void DrawAttack(VertexHelper vh, Vector2 center, float size, float stroke, Color32 tint)
+    {
+        float reach = size * 0.32f;
+        Vector2 a = center + new Vector2(-reach, reach * 0.85f);
+        Vector2 b = center + new Vector2(reach, -reach);
+        Vector2 c = center + new Vector2(reach * 0.75f, reach);
+        Vector2 d = center + new Vector2(-reach * 0.35f, -reach * 0.2f);
+        DrawLine(vh, a, b, stroke, tint);
+        DrawLine(vh, c, d, stroke * 0.85f, tint);
+        DrawCircle(vh, b, stroke * 1.1f, tint);
+    }
+
+    private static void DrawDamage(VertexHelper vh, Vector2 center, float size, Color32 tint)
+    {
+        const int segments = 64;
+        float outer = size * 0.46f;
+        float inner = size * 0.2f;
+        int i = vh.currentVertCount;
+        vh.AddVert(center, tint, Vector2.zero);
+
+        for (int s = 0; s <= segments; s++)
+        {
+            float angle = s * Mathf.PI * 2f / segments - Mathf.PI * 0.5f;
+            float wave = Mathf.Pow(Mathf.Abs(Mathf.Cos(4f * angle)), 0.55f);
+            float radius = Mathf.Lerp(inner, outer, wave);
+            vh.AddVert(center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius, tint, Vector2.zero);
+        }
+
+        for (int s = 0; s < segments; s++)
+        {
+            vh.AddTriangle(i, i + s + 1, i + s + 2);
+        }
+    }
+
+    private static void DrawKick(VertexHelper vh, Vector2 center, float size, float stroke, Color32 tint)
+    {
+        float reach = size * 0.32f;
+        Vector2 heel = center + new Vector2(-reach * 0.85f, -reach * 0.35f);
+        Vector2 toe = center + new Vector2(reach * 0.95f, reach * 0.1f);
+        Vector2 top = center + new Vector2(-reach * 0.15f, reach * 0.7f);
+        DrawLine(vh, heel, toe, stroke, tint);
+        DrawLine(vh, heel, top, stroke, tint);
+        DrawLine(vh, top, toe, stroke * 0.85f, tint);
+        DrawArrow(vh, center + new Vector2(reach * 0.15f, -reach * 0.05f), Vector2.right, reach * 0.7f, stroke * 0.85f, tint);
+    }
+
+    private static void DrawGrenade(VertexHelper vh, Vector2 center, float size, float stroke, Color32 tint)
+    {
+        DrawCircle(vh, center + new Vector2(0f, -size * 0.06f), size * 0.22f, tint);
+        Vector2 cap = center + new Vector2(0f, size * 0.18f);
+        DrawLine(vh, center + new Vector2(0f, size * 0.08f), cap, stroke, tint);
+        DrawLine(vh, cap, cap + new Vector2(size * 0.14f, size * 0.12f), stroke * 0.8f, tint);
+    }
+
+    private static void DrawHunker(VertexHelper vh, Vector2 center, float size, float stroke, Color32 tint)
+    {
+        float w = size * 0.28f;
+        float h = size * 0.22f;
+        Vector2 left = center + new Vector2(-w, h * 0.15f);
+        Vector2 right = center + new Vector2(w, h * 0.15f);
+        Vector2 peak = center + new Vector2(0f, h);
+        Vector2 baseLeft = center + new Vector2(-w * 0.95f, -h);
+        Vector2 baseRight = center + new Vector2(w * 0.95f, -h);
+        DrawLine(vh, left, peak, stroke, tint);
+        DrawLine(vh, right, peak, stroke, tint);
+        DrawLine(vh, left, right, stroke * 0.85f, tint);
+        DrawLine(vh, baseLeft, baseRight, stroke, tint);
+        DrawLine(vh, baseLeft, left, stroke * 0.8f, tint);
+        DrawLine(vh, baseRight, right, stroke * 0.8f, tint);
+    }
+
+    private static void DrawEquipment(VertexHelper vh, Vector2 center, float size, float stroke, Color32 tint)
+    {
+        float w = size * 0.22f;
+        float h = size * 0.18f;
+        DrawLine(vh, center + new Vector2(-w, -h), center + new Vector2(w, -h), stroke, tint);
+        DrawLine(vh, center + new Vector2(-w, h), center + new Vector2(w, h), stroke, tint);
+        DrawLine(vh, center + new Vector2(-w, -h), center + new Vector2(-w, h), stroke, tint);
+        DrawLine(vh, center + new Vector2(w, -h), center + new Vector2(w, h), stroke, tint);
+        DrawLine(vh, center, center + new Vector2(0f, -h), stroke * 0.8f, tint);
+    }
+
+    private static void DrawEndTurn(VertexHelper vh, Vector2 center, float size, float stroke, Color32 tint)
+    {
+        float w = size * 0.22f;
+        float h = size * 0.28f;
+        DrawLine(vh, center + new Vector2(-w, h), center + new Vector2(w, h), stroke, tint);
+        DrawLine(vh, center + new Vector2(-w, -h), center + new Vector2(w, -h), stroke, tint);
+        DrawLine(vh, center + new Vector2(-w, h), center + new Vector2(w, -h), stroke, tint);
+        DrawLine(vh, center + new Vector2(w, h), center + new Vector2(-w, -h), stroke, tint);
+        DrawLine(vh, center + new Vector2(-w, h), center + new Vector2(-w, -h), stroke * 0.7f, tint);
+        DrawLine(vh, center + new Vector2(w, h), center + new Vector2(w, -h), stroke * 0.7f, tint);
+    }
+
+    private static void DrawArrow(VertexHelper vh, Vector2 origin, Vector2 direction, float reach, float stroke, Color32 tint)
+    {
+        Vector2 tip = origin + direction * reach;
+        Vector2 tail = origin + direction * (reach * 0.15f);
+        Vector2 side = new Vector2(-direction.y, direction.x);
+        DrawLine(vh, tail, tip, stroke, tint);
+        DrawLine(vh, tip, tip - direction * reach * 0.38f + side * reach * 0.28f, stroke, tint);
+        DrawLine(vh, tip, tip - direction * reach * 0.38f - side * reach * 0.28f, stroke, tint);
+    }
+
+    private static void DrawLine(VertexHelper vh, Vector2 start, Vector2 end, float stroke, Color32 tint)
+    {
+        Vector2 delta = end - start;
+        if (delta.sqrMagnitude < 0.0001f)
+        {
+            return;
+        }
+
+        Vector2 dir = delta.normalized;
+        Vector2 normal = new Vector2(-dir.y, dir.x) * (stroke * 0.5f);
+        int i = vh.currentVertCount;
+        vh.AddVert(start - normal, tint, Vector2.zero);
+        vh.AddVert(start + normal, tint, Vector2.zero);
+        vh.AddVert(end + normal, tint, Vector2.zero);
+        vh.AddVert(end - normal, tint, Vector2.zero);
+        vh.AddTriangle(i, i + 1, i + 2);
+        vh.AddTriangle(i, i + 2, i + 3);
+    }
+
+    private static void DrawCircle(VertexHelper vh, Vector2 center, float radius, Color32 tint)
+    {
+        const int segments = 14;
+        int i = vh.currentVertCount;
+        vh.AddVert(center, tint, Vector2.zero);
+        for (int s = 0; s <= segments; s++)
+        {
+            float angle = s * Mathf.PI * 2f / segments;
+            vh.AddVert(center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius, tint, Vector2.zero);
+        }
+
+        for (int s = 0; s < segments; s++)
+        {
+            vh.AddTriangle(i, i + s + 1, i + s + 2);
+        }
+    }
+}

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fb6a89325b289040b608a88e92dc5ab, type: 3}
+  m_Name: testWeapon
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponDefinition
+  baseDamage:
+    Min: 100
+    Max: 100
+  baseAccuracy: 95
+  maxRange: 24
+  weaponAbilities:
+  - {fileID: 11400000, guid: 21e1af6a295948943a1819068487d804, type: 2}
+  rangeBands:
+  - minDistance: 12
+    maxDistance: 16
+    damageMulti: 0.75
+    accuracyMod: -25
+  - minDistance: 16
+    maxDistance: 20
+    damageMulti: 0.5
+    accuracyMod: -50
+  - minDistance: 20
+    maxDistance: 25
+    damageMulti: 0.25
+    accuracyMod: -75

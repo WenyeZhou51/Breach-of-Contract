@@ -1,0 +1,20 @@
+---
+description: Follow the project architecture guide on every task
+alwaysApply: true
+---
+
+# Breach of Contract architecture
+
+Before writing or changing code, read `AGENT_ARCHITECTURE.txt` at the workspace root and follow it.
+
+This is a Unity 6 simulation-first tactical roguelike. Gameplay code is in `game2/Assets/Scripts/`.
+
+- Dependencies flow down only: Presentation -> Orchestration -> Systems -> Registries/Data -> Definitions.
+- Visualisers and UI never mutate simulation state.
+- Domain systems are plain C# with constructor injection. No new singletons except `PersistentBootstrapper`.
+- New services are constructed in `SimulationBootstrapper.InitialiseServices` and wired in `WireEvents`.
+- Player actions that change the world go through `ICommand` / `CommandProcessor` and `Ability`.
+- Name types with the existing taxonomy: Definition, Library, Instance, Data, Registry, System, Manager, Factory, Generator, Visualiser, View, Controller, Bootstrapper, Command, Ability.
+- Put new scripts in the matching domain folder. Do not add files to `Assets/Scripts/` root.
+- Do not copy existing debts (editor usings in runtime code, magic numbers, `// temp` stubs, Visualiser dependencies in Systems).
+- If you change the architecture, update `AGENT_ARCHITECTURE.txt` in the same change.

@@ -1,0 +1,2331 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 070f60c0d2337ee4d98f66c809b469aa, type: 3}
+  m_Name: combatChunk
+  m_EditorClassIdentifier: Assembly-CSharp::ChunkDefinition
+  Type: 1
+  Name: combatChunk
+  Width: 24
+  Height: 24
+  SpawnableTiles:
+  - {x: 23, y: 23, z: 0}
+  - {x: 23, y: 22, z: 0}
+  - {x: 23, y: 21, z: 0}
+  - {x: 23, y: 20, z: 0}
+  - {x: 22, y: 23, z: 0}
+  EncounterPool:
+  - {fileID: 11400000, guid: 1f448f63d6fd7944ab2515e126c390ab, type: 2}
+  Tiles:
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: be23a51ebb536e449ab1cf231ae7d60f, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: be23a51ebb536e449ab1cf231ae7d60f, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: be23a51ebb536e449ab1cf231ae7d60f, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: be23a51ebb536e449ab1cf231ae7d60f, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: be23a51ebb536e449ab1cf231ae7d60f, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: be23a51ebb536e449ab1cf231ae7d60f, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: be23a51ebb536e449ab1cf231ae7d60f, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: be23a51ebb536e449ab1cf231ae7d60f, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: be23a51ebb536e449ab1cf231ae7d60f, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: be23a51ebb536e449ab1cf231ae7d60f, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: be23a51ebb536e449ab1cf231ae7d60f, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: be23a51ebb536e449ab1cf231ae7d60f, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 11400000, guid: 70369cf007ee32a448a8a410fe951f25, type: 2}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0
+  - floor: {fileID: 11400000, guid: 25c80171383ff744982f3ffc438ea725, type: 2}
+    obstacle: {fileID: 0}
+    explosionDamage: 0
+    explosionRadius: 0

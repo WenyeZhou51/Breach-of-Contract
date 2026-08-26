@@ -1,0 +1,140 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using static UnityEngine.EventSystems.EventTrigger;
+
+public class UnitManager
+{
+    private readonly UnitFactory unitFactory;
+    private readonly UnitViewFactory unitViewFactory;
+    private readonly PlayerRoster playerRoster;
+    private readonly UnitRegistry unitRegistry;
+    private readonly UnitViewRegistry unitViewRegistry;
+    private readonly MovementSystem movementSystem;
+    private readonly TurnSystem turnSystem;
+
+    public event Action<List<Unit>> OnStartingRosterSpawned;
+    public event Action<Unit> OnUnitSpawned;
+    public event Action<Unit> OnUnitDied;
+
+    public UnitManager(
+        UnitFactory unitFactory,
+        UnitViewFactory unitViewFactory,
+        PlayerRoster playerRoster,
+        UnitRegistry unitRegistry,
+        UnitViewRegistry unitViewRegistry,
+        MovementSystem movementSystem,
+        TurnSystem turnSystem)
+    {
+        this.unitFactory = unitFactory;
+        this.unitViewFactory = unitViewFactory;
+        this.playerRoster = playerRoster;
+        this.unitRegistry = unitRegistry;
+        this.unitViewRegistry = unitViewRegistry;
+        this.movementSystem = movementSystem;
+        this.turnSystem = turnSystem;
+    }
+    
+    public void SpawnStartingRoster(IReadOnlyList<UnitSpawnData> roster, IReadOnlyList<Vector3Int> spawnPositions)
+    {
+        List<Unit> startingRoster = new List<Unit>();
+
+        for (int i = 0; i < roster.Count; i++)
+        {
+            Vector3Int pos = i < spawnPositions.Count ? spawnPositions[i] : new Vector3Int(i, 0, 0);
+            Unit unit = SpawnUnit(roster[i], pos);
+            playerRoster.AddUnit(unit);
+            startingRoster.Add(unit);
+        }
+
+        OnStartingRosterSpawned?.Invoke(startingRoster);
+    }
+
+    public void RelocateRoster(IReadOnlyList<Unit> roster, IReadOnlyList<Vector3Int> spawnPositions)
+    {
+        for (int i = 0; i < roster.Count; i++)
+        {
+            Vector3Int pos = i < spawnPositions.Count ? spawnPositions[i] : new Vector3Int(i, 0, 0);
+            RelocateUnit(roster[i], pos);
+        }
+    }
+
+    public void DetachFromGrid(Unit unit)
+    {
+        movementSystem.RemoveUnit(unit);
+    }
+
+    public void RelocateUnit(Unit unit, Vector3Int gridPos)
+    {
+        movementSystem.RemoveUnit(unit);
+        movementSystem.PlaceUnit(gridPos, unit);
+
+        UnitView view = unitViewRegistry.GetUnitView(unit);
+        if (view != null)
+        {
+            view.SetPosition(gridPos);
+        }
+    }
+
+    public Unit SpawnUnit( // temp return unit for manual controller setting
+        UnitSpawnData spawnData, 
+        Vector3Int gridPos)
+    {
+        Unit unit = unitFactory.CreateUnit(spawnData);
+        UnitView view = unitViewFactory.CreateUnitView(spawnData.Definition);
+        view.SetPosition(gridPos);
+        view.Bind(unit);
+
+        movementSystem.PlaceUnit(gridPos, unit);
+        unitRegistry.AddUnit(unit.Team, unit);
+        unitViewRegistry.AddUnitView(unit, view);
+
+        unit.healthComponent.Died += () => KillUnit(unit);
+
+        OnUnitSpawned?.Invoke(unit);
+
+        Debug.Log($"Spawned unit {unit.Name} at {gridPos}");
+
+        return unit;
+    }
+
+    public void KillUnit(Unit unit)
+    {
+        Debug.Log($"Killed unit {unit.Name} at {unit.GridPos}");
+
+        turnSystem.RemoveUnit(unit);
+        unitViewRegistry.RemoveUnitView(unit);
+        movementSystem.RemoveUnit(unit);
+        unitRegistry.RemoveUnit(unit.Team, unit);
+
+        OnUnitDied?.Invoke(unit);
+    }
+
+    public void HandleDisplacement(Unit unit, Vector3Int from, Vector3Int to)
+    {
+        UnitView view = unitViewRegistry.GetUnitView(unit);
+        if (view != null)
+        {
+            view.SetPosition(to);
+        }
+    }
+
+    public void HandleFallDeath(Unit unit, Vector3Int voidPos)
+    {
+        if (unit == null)
+        {
+            return;
+        }
+
+        turnSystem.RemoveUnit(unit);
+        UnitView view = unitViewRegistry.Unregister(unit);
+        movementSystem.RemoveUnit(unit);
+        unitRegistry.RemoveUnit(unit.Team, unit);
+        OnUnitDied?.Invoke(unit);
+
+        if (view != null)
+        {
+            view.PlayFallAndDestroy();
+        }
+    }
+}

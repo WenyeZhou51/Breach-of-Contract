@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59c7e90a2bd3f5a7c94c6e8012345678, type: 3}
+  m_Name: grenadeAbility
+  m_EditorClassIdentifier: Assembly-CSharp::GrenadeAbilityDefinition
+  Category: 1
+  AbilityName: GRENADE
+  ThrowRange: 5
+  BlastRadius: 1
+  Damage: 2
+  DestroyCover: 1
+  RequiresLineOfSight: 1

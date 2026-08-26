@@ -1,0 +1,687 @@
+BREACH OF CONTRACT — AGENT ARCHITECTURE GUIDE
+Read this file before changing any code. Follow it for every task.
+Do not invent a parallel architecture. Extend the one that already exists.
+
+
+================================================================================
+1. WHAT THIS PROJECT IS
+================================================================================
+
+Breach of Contract is a Unity 6 (6000.4) 2D isometric, turn-based tactical
+roguelike. One run is a series of isolated fights. The player drafts a
+roster, then each fight loads a single chunk as its own map (not continuous
+with the last). After combat, rewards / level-ups, then the next isolated
+fight. Combat is cover- and fog-of-war-based on an 8-direction grid.
+
+The Unity project lives in game2/. Gameplay code lives in
+game2/Assets/Scripts/. Scenes: Bootstrap -> MainMenu -> Run.
+
+This is a simulation-first game. World state is plain C# data. Unity
+MonoBehaviours are adapters for input, animation, tiles, and UI.
+
+
+================================================================================
+2. LAYER MODEL (DEPENDENCY DIRECTION)
+================================================================================
+
+Allowed dependencies flow DOWN only:
+
+  Presentation / Unity adapters
+    Visualisers, Views, Menus, HUD, PlayerInputManager, CameraManager,
+    MovementManager (coroutine host)
+        |
+        v
+  Orchestration
+    *Manager, *Controller, *Bootstrapper, CommandProcessor, ApplicationFlowController
+        |
+        v
+  Domain systems (pure C#)
+    *System, *Resolver, *Executor, *Validator, *Factory, *Generator, Ability
+        |
+        v
+  State stores
+    *Registry, *Data, *Instance, Unit, GameEntity, TileData
+        |
+        v
+  Authored content
+    *Definition ScriptableObjects, *Library ScriptableObjects
+
+HARD RULES
+- A lower layer never references a higher layer.
+- Visualisers and UI never mutate simulation state. They read registries or
+  receive events and draw.
+- Domain systems never touch Transform, Scene, UI, Input, or StartCoroutine.
+- Registries never contain gameplay rules. They store and look up state.
+- ScriptableObject definitions are immutable content. Clone into Instance/Data
+  before mutating at runtime.
+- The only allowed singleton is PersistentBootstrapper.Instance. Do not add
+  more singletons, static service locators, or FindObjectOfType for systems.
+
+
+================================================================================
+3. TYPE TAXONOMY — USE THESE NAMES, DO NOT INVENT NEW ONES
+================================================================================
+
+Definition
+  ScriptableObject authored in the editor. Immutable content.
+  Examples: UnitDefinition, WeaponDefinition, AbilityDefinition,
+  ItemDefinition, AugmentationDefinition, EquipmentDefinition,
+  ConsumableDefinition, ChunkDefinition, EncounterDefinition, PerkDefinition,
+  FloorDefinition, ObstacleDefinition, ProgressionDefinition.
+  New designer-tunable content = a new Definition, not hardcoded fields.
+
+Library
+  ScriptableObject that holds a list of Definitions.
+  Examples: UnitClassLibrary, ChunkLibrary, TileLibrary, PerkLibrary.
+
+Instance
+  Runtime copy of a Definition plus mutable state.
+  Examples: ChunkInstance, ObstacleInstance, Weapon, Augmentation,
+  Equipment, Consumable (runtime wrappers).
+
+Data
+  Plain data bag. No behaviour beyond simple accessors.
+  Examples: TileData, RunData, UnitSpawnData, CoverData, UnitProgressionData,
+  PathPreviewData, AttackTargetPreviewData.
+
+Registry
+  In-memory store. Add / remove / query only.
+  Examples: GridRegistry, UnitRegistry, UnitViewRegistry, VisionRegistry,
+  MemoryRegistry, ChunkRegistry, TurnRegistry, RunProgressionRegistry.
+  If you need a lookup, add or extend a Registry. Do not hide lists inside
+  a System or Manager.
+
+System
+  Pure C# rules. Constructor-injected. No MonoBehaviour.
+  Examples: MovementSystem, VisionSystem, TurnSystem, ActionEconomySystem,
+  CoverSystem, LOSSystem, DamageSystem, TargetingSystem, ObjectiveSystem,
+  PerkSystem, UnitProgressionSystem, EnemyIntentionSystem, EquipmentSystem,
+  KnockbackSystem, AreaEffectSystem, ObstacleSystem, ExplosiveSystem,
+  HunkerSystem.
+
+Manager
+  Sequences a phase or owns a Unity-only concern (coroutines, scene objects).
+  Examples: RunManager, CombatManager, StagingManager, RewardManager,
+  ChunkManager, ChunkSelectionManager, UnitManager, MovementManager,
+  MenuManager, GameStateManager.
+  Managers orchestrate. They do not implement hit chance, pathfinding, LOS,
+  or cover math. If a Manager starts growing rules, extract a System.
+
+Factory
+  Builds domain objects from Definitions / spawn data.
+  Examples: AbilityFactory, UnitFactory, UnitViewFactory.
+
+Generator
+  Produces run content before play.
+  Examples: RunGenerator, MapGenerator, EncounterGenerator,
+  StartingRosterGenerator, UnitDataGenerator, LevelUpRewardGenerator.
+
+Visualiser
+  Renders one slice of world state. MonoBehaviour. Read-only.
+  Examples: Visualiser (facade), FloorVisualiser, FogOfWarVisualiser,
+  ObstacleVisualiser, RememberedObstacleVisualiser, UnitVisualiser,
+  MovementVisualiser, PreviewVisualiser, SelectionVisualiser,
+  MovementRangeVisualiser, AttackTargetVisualiser, DamagePopupVisualiser,
+  EnemyIntentionVisualiser.
+
+View
+  Scene object bound to one domain object.
+  Examples: UnitView, ChunkNodeView, PawnCardView, PawnPortraitView,
+  EnemyInspectView, TurnBannerView.
+
+Controller
+  Translates player intent into system calls. Not a MonoBehaviour unless
+  it must be (prefer plain C#).
+  Examples: PlayerController, EnemyController, UnitSelectionController,
+  RosterSelectionController, UnitManagementController,
+  ApplicationFlowController, UnitControllerRouter.
+
+Bootstrapper
+  Composition root. Constructs, injects, wires events. Contains no game rules.
+  PersistentBootstrapper, MainMenuBootstrapper, SimulationBootstrapper.
+
+Command
+  Intent object executed by CommandProcessor.
+  Examples: UseAbilityCommand, EndTurnCommand.
+  Player actions that change simulation state go through ICommand.
+
+Ability
+  Runtime action object created from AbilityDefinition.
+  CanExecute / Execute / optional IPreviewable.GetPreview.
+  Abilities call Systems. They do not write GridRegistry themselves.
+
+
+================================================================================
+4. COMPOSITION ROOT AND WIRING
+================================================================================
+
+Scenes
+  Bootstrap.unity   PersistentBootstrapper (DontDestroyOnLoad).
+                    Creates GameStateManager + ApplicationFlowController,
+                    loads MainMenu.
+  MainMenu.unity    MainMenuBootstrapper. UI calls ApplicationFlowController.
+                    StartNewGame() loads Run and sets LoadingRun.
+  Run.unity         SimulationBootstrapper. Builds the entire run graph.
+
+SimulationBootstrapper is the run composition root.
+  InitialiseServices()
+    new up every pure C# service with constructor injection.
+    Call Initialise(...) on MonoBehaviours. Do not use Awake/Start to find
+    other systems.
+  WireEvents()
+    Subscribe pure C# events here.
+    MonoBehaviour UI buttons may subscribe in their own Initialise, but
+    cross-system events belong in WireEvents.
+
+When you add a service:
+  1. Create the class in the correct folder.
+  2. Construct it in InitialiseServices with its dependencies.
+  3. Wire its events in WireEvents.
+  4. Do not new it up from a Visualiser, View, or random MonoBehaviour.
+  5. Do not reach into SimulationBootstrapper from other classes.
+
+Events are the only cross-system notification mechanism.
+  Publisher owns the event. Subscriber is wired in the bootstrapper.
+  Systems do not subscribe to each other in their own constructors.
+
+
+================================================================================
+5. GAME FLOW (DO NOT BYPASS)
+================================================================================
+
+GameState enum is the run phase machine. Active values:
+
+  MainMenu
+  LoadingRun
+  SelectingRoster
+  Combat             -> turn loop, click-to-move + attack
+  Reward             -> encounter XP / unallocated points / level-ups
+  Victory / Defeat
+
+Staging and SelectingChunk still exist on the enum so leftover scene UI
+can hide itself. Do not transition to them. Do not rebuild the chunk graph
+or map-selection flow.
+
+Roster selection is still in the project but skipped by default
+(SimulationBootstrapper.skipRosterSelection). Combat starts with a uniform
+Operator roster (HP 5, move 7, standard rifle range 5 / damage 1-2).
+Enemies use move 5 and enemy rifle damage 2-3.
+Player unit 1 starts with The Boot; player unit 2 starts with a frag grenade.
+Do not delete the roster screen; flip the flag when it comes back.
+
+RunManager is the only class that advances this loop after roster confirm:
+
+  StartRun
+    RunGenerator.GenerateFight, ChunkManager.LoadIsolatedMap,
+    spawn roster on player-side tiles, CombatManager.StartCombat,
+    state = Combat
+  OnCombatComplete
+    state = Reward
+  OnRewardComplete
+    detach roster from grid, load a new isolated fight map,
+    relocate roster, StartCombat, state = Combat
+
+Combat ends when ObjectiveSystem fires OnObjectiveCompleted
+(currently: all enemies dead). CombatManager does not poll.
+
+MenuType is an overlay, not a game phase:
+  None, PauseMenu, ManagingUnitsMenu
+MenuManager swaps input maps. It must not change GameState.
+
+AbilityValidator.SetCombatRules() is the only rule set used in the live loop.
+SetStagingRules() is leftover. New phases that change what abilities are
+legal must go through AbilityValidator.
+
+
+================================================================================
+6. PLAYER ACTION PIPELINE
+================================================================================
+
+Input
+  PlayerInputManager (Unity Input System, GameInputActions)
+    -> PlayerController / UnitSelectionController / MenuManager / CameraManager
+  Left click: select / confirm. Middle-mouse hold: camera drag.
+  Right click: cancel armed targeting, or deselect the current unit.
+  CombatHUD is three TBW-style action boxes at the bottom: Move, Attack,
+  End Turn, plus one extra box per non-move/non-attack ability granted by
+  innate abilities, equipment, or consumables (Hunker, The Boot, grenade,
+  future gadgets). Move greys out after the unit has moved. Attack greys
+  out when the unit cannot attack. Item boxes grey out when the shared Attack
+  action is spent. Hunker greys out when the unit is not adjacent to cover.
+  Ignore clicks when EventSystem says the pointer is over UI.
+  Player HP is 5. Health pips sit above the UnitView (HealthPipView).
+  HealthComponent.Damaged drives pip loss: flash white, then the pip falls
+  and fades. DamageSystem.DamageApplied (fired before TakeDamage) drives
+  DamagePopupVisualiser: rounded rect, jagged-circle damage icon, number.
+  Visualisers/views never write health.
+
+Selection / targeting
+  Turn start auto-activates the current unit (border + movement range).
+  UnitSelectionController.Select accepts any living player unit during
+  the player phase.
+  SelectedUnitPresenter updates SelectionVisualiser + MovementRangeVisualiser,
+  or AttackTargetVisualiser when Attack is armed: every tile in weapon
+  reach uses a thick yellow outline of the actual tile sprite; tiles
+  occupied by a living ally or enemy are filled red.
+  Hovering or clicking an enemy shows EnemyIntentionVisualiser: an opaque
+  outlined stroke that bends with quadratic fillets at corners, plus a
+  thinner dashed attack line offset off the move path. Do not stack
+  translucent discs or rectangles at joints. Clicking an enemy also opens EnemyInspectView:
+  squad index, portrait, range / move / HP / damage, and the authored
+  EnemyBehaviorDefinition.PatternDescription.
+  Hover over a reachable tile previews the path.
+  Left click a reachable empty tile auto-issues MoveAbility (no hotkey).
+  Attack and other non-move abilities are armed from CombatHUD or hotkeys,
+  then Confirm uses that ability. Left click on a unit while Attack is
+  armed confirms at that unit's GridPos so sprite overhang still hits.
+  CombatHUD + hotkeys still go through PlayerController / CommandProcessor.
+
+Command
+  UseAbilityCommand -> Ability.Execute -> domain system
+                      -> ActionEconomySystem.NotifyAbilityUsed
+                      -> Attack ends the unit's turn
+  EndTurnCommand    -> TurnSystem.EndTurn
+
+Move
+  MoveAbility.Execute
+    -> MovementManager.RequestMove (animates)
+    -> MovementSystem.CommitStep per tile
+    -> GridRegistry occupant update
+    -> MovementSystem.OnUnitEnteredTile
+    -> VisionSystem.OnUnitMoved
+    -> Visualiser.HandlePlayerVisionUpdate
+
+Attack
+  AttackAbility.Execute
+    -> CombatExecutor.ExecuteAttack
+    -> CombatResolver.ResolveAttack (always hits; damage roll only)
+    -> DamageSystem.ApplyDamage
+    -> DamageSystem.DamageApplied (presentation reads this before HP changes)
+    -> IDamageable.TakeDamage
+    -> HealthComponent.Died
+    -> UnitManager.KillUnit
+    -> ObjectiveSystem.OnUnitDied
+
+Kick (The Boot equipment)
+  KickAbility.Execute
+    -> KnockbackSystem.Resolve / Execute
+    -> MovementSystem.CommitStep per travelled tile
+    -> leftover knockback distance applied as HP via DamageSystem
+    -> unpainted / off-map tiles are void: KnockbackSystem.OnUnitFellIntoVoid
+       -> UnitManager.HandleFallDeath (remove from grid, fall anim, die)
+    -> KnockbackSystem.OnUnitDisplaced -> UnitManager.HandleDisplacement
+
+Grenade (consumable)
+  GrenadeAbility.Execute
+    -> AreaEffectSystem.Execute (Chebyshev blast, fixed damage)
+    -> ObstacleSystem.DestroyCover on blast tiles (cover, not walls)
+    -> ExplosiveSystem.DetonateAllInArea (barrels chain)
+    -> EquipmentSystem.ConsumeGranting
+    -> Attack ends the unit's turn
+
+Hunker
+  HunkerDownAbility.Execute (attack action, no targeting)
+    -> HunkerSystem.Hunker when CoverSystem would give a facing bonus
+       from any adjacent tile (cover or wall faces)
+    -> Unit.IsHunkered until TurnSystem.OnRoundStarted (HunkerSystem.ClearAll)
+    -> CombatResolver: incoming weapon attacks whose cover facing is > 0
+       are Immune (0 damage). Other facings, grenades, barrels, and kick
+       still apply.
+    -> Multiple adjacent covers stack by facing: each covered direction
+       independently blocks shots from that octant.
+    -> Attack ends the unit's turn
+
+Preview never executes. CombatResolver.PreviewAttack, KnockbackSystem.Resolve,
+AreaEffectSystem.GetAffectedTiles, and MovementSystem.EvaluateMove are
+simulation-safe.
+
+Do not call MovementSystem.CommitStep, DamageSystem.ApplyDamage, or
+TurnSystem.EndTurn directly from input or UI. Go through Ability / Command.
+
+
+================================================================================
+7. WORLD AND MAP
+================================================================================
+
+Isolated fight maps
+  Maps are hand-painted ChunkDefinitions, not procedurally generated.
+  Paint them in Breach of Contract/Map Editor (ChunkMapEditorWindow).
+  Unpainted cells are void: MapBuilder does not write them to GridRegistry.
+  MapGenerator.GenerateFightMap picks one Combat ChunkDefinition from
+  ChunkLibrary and builds a single ChunkNode at the origin.
+  RunGenerator.GenerateFight attaches enemy spawns to that node.
+  Do not bring back ChunkGraph traversal, continuous loading, or
+  ChunkSelectionUI as gameplay.
+
+Grid
+  GridRegistry is the spatial source of truth.
+  TileData: ParentChunk, Occupant, Floor, Obstacle, derived Cover /
+  BlocksMovement / BlocksVision.
+  FloorDefinition.movementCost is the enter cost (water = 2, default 1).
+  MovementSystem / AstarPathFinder / PathCostCalculator read GetEnterCost.
+  ObstacleDefinition.explosive barrels store explosionDamage / explosionRadius
+  (per-cell overrides on TileDefinition). ExplosiveSystem detonates them.
+  GridGeometry: ranges, octile distance. Grid size is currently 24.
+  GridCoordinateSystem: isometric world <-> grid.
+  Knockback into a missing GridRegistry tile is a void fall, not leftover HP.
+
+Chunk lifetime
+  ChunkManager.LoadIsolatedMap
+    UnloadCurrent if needed (DestroyChunk, clear vision/memory)
+    OnChunkLoad(node)   -> MapBuilder.BuildChunk writes TileData into GridRegistry
+    OnChunkLoaded       -> VisionSystem + Visualiser refresh + camera focus
+  Only one chunk is loaded. Maps are not adjacent or persistent.
+
+Cover
+  CoverSystem reads adjacent tile CoverData (N/E/S/W faces, Low=20, High=40)
+  and returns a defense bonus. HunkerSystem uses that same facing math:
+  a hunkered unit is immune to weapon attacks from any direction that
+  currently has a cover bonus. Do not duplicate cover math.
+
+Vision
+  VisionSystem computes per-team visible tiles via LOSSystem + Bresenham.
+  VisionRegistry = currently visible.
+  MemoryRegistry = last seen TileMemory.
+  FogOfWarVisualiser / RememberedObstacleVisualiser / UnitVisualiser read
+  these registries. They do not compute LOS.
+  FogOfWarEnabled defaults to false. When false, ComputeTeamVision reveals
+  every tile in GridRegistry so the player has full vision. Do not delete
+  FOW code — special levels will set FogOfWarEnabled = true.
+  OnPlayerVisionUpdate currently fires only for Team.Player (temp). When
+  enemy vision matters, keep ComputeTeamVision(team) and add a presentation
+  subscriber — do not special-case more teams inside Visualiser.
+
+
+================================================================================
+8. UNITS, COMBAT, PROGRESSION
+================================================================================
+
+Unit is a GameEntity, not a MonoBehaviour.
+  UnitView is the scene object. Bind via UnitView.Bind(unit).
+  UnitRegistry stores units. UnitViewRegistry maps Unit -> UnitView.
+  UnitManager spawn/despawn is the only place that updates all four of:
+    factory create, grid place, registry add, view create.
+  New components on Unit use accessors/events, not public fields
+  (healthComponent is already a public field — do not copy that).
+  Loadout lives on Unit.Loadout (EquipmentComponent): weapon, augmentations
+  (permanent), equipment/gadgets (transferable), consumables (charges).
+  EquipmentSystem is the only mutator for that loadout. Do not attach or
+  detach items from a Visualiser or Ability except by calling EquipmentSystem.
+  PlayerInputManager currently finds UnitView via Physics2D + GetComponent.
+  New selection/lookup should go through UnitViewRegistry, not more GetComponent.
+
+Unit construction
+  UnitDefinition (class template, IntRange stats)
+    -> UnitDataGenerator.GenerateUnitData -> UnitSpawnData (rolled stats)
+    -> UnitFactory.CreateUnit -> Unit.Initialise
+    -> AbilityFactory builds innate + weapon + loadout abilities
+
+Weapon attack math lives in CombatResolver only:
+  attacks always hit unless HunkerSystem.IsAttackBlocked (then Immune);
+  damage = weapon base * range-band multiplier, then roll
+Knockback leftover and area blasts go through KnockbackSystem /
+AreaEffectSystem into DamageSystem. Do not calculate damage in Ability,
+Unit, or UI.
+
+Turns
+  Each round is a player phase, then an enemy phase.
+  All living units call StartTurn at round start (HasMoved / HasAttacked /
+  HasEndedTurn reset). During the player phase any unfinished player unit
+  can be selected. Moving does not lock the rest of the squad — click another
+  ally to control them. Attack or End Turn marks that unit complete
+  (IsTurnComplete). When every player unit is complete, enemies act one by
+  one with MovementManager.Schedule delays and slower walk speed.
+  TurnBannerView listens to TurnSystem.OnPhaseChanged (PLAYER TURN blue,
+  ENEMY TURN red). Attack still ends that unit immediately, even if it
+  did not move. Free actions are reserved (AbilityCategory.Free) and are
+  not implemented yet.
+  UnitControllerRouter dispatches OnTurnStarted / OnTurnEnded to the
+  IUnitController for that team. Do not put AI in PlayerController.
+
+Progression
+  UnitProgressionSystem awards encounter points and unallocated points.
+  Crossing a level creates PendingLevelUp via LevelUpRewardGenerator.
+  PerkSystem generates perk choices. PerkDefinition is content.
+  RewardManager is the Reward-phase orchestrator, not the XP formula.
+
+
+================================================================================
+9. FOLDER PLACEMENT
+================================================================================
+
+Put new files in the existing domain folder. Do not drop new gameplay
+scripts in Assets/Scripts/ root. That root is already crowded; shrink it,
+do not grow it.
+
+  Core/                 bootstrap, GameState, shared primitives (IntRange)
+  World/                run generation, RunManager, RunData
+  World/Map/            MapGenerator, MapBuilder, grid math
+  World/Map/Chunk/      isolated fight maps, bake, library, ChunkMapEditorWindow
+  World/Map/Tile/       tile/obstacle/floor + GridRegistry, ObstacleSystem
+  World/Map/Cover/      cover types and CoverSystem
+  GameEntities/         GameEntity, HealthComponent
+  GameEntities/Units/   Unit, factories, registries, controllers
+  GameEntities/Units/AI/ enemy behavior definitions, strategies, intention preview
+  Encounters/           encounter defs, generator, enemy spawn
+  Abilities/            Ability, definitions, factory, validator
+  Abilities/Command/    ICommand, CommandProcessor
+  Abilities/Targeting/  TargetingSystem, ITargetable, AbilityTarget, ITileReachQuery
+  Abilities/Preview/    IPreviewable, IPreviewData
+  Combat/               resolver, executor, damage, knockback, area effect,
+                        HunkerSystem, team/damage interfaces
+  Combat/Weapon/        weapon definition + runtime
+  Equipment/            ItemDefinition, augmentation / equipment / consumable
+                        definitions + instances, EquipmentComponent,
+                        EquipmentSystem
+  Movement/             pathfinding, MovementSystem, MovementManager
+  Vision/               LOS, vision, memory
+  Turns/                TurnSystem, TurnRegistry
+  Input/                PlayerInputManager, generated GameInputActions
+  Presentation/         Visualisers, camera, movement range
+  Presentation/Menus/   main/pause/roster menus
+  Presentation/HUD/     CombatHUD, debug HUD
+  Presentation/Selection/
+
+Move these root orphans into the folders above when you touch them.
+Do not add more orphans:
+
+  CombatManager, StagingManager, RewardManager, ObjectiveSystem,
+  MenuManager, MenuType, ChunkSelectionManager, PlayerRoster,
+  UnitProgression*, Perk*, PendingLevelUp, LevelUpRewardGenerator,
+  Progression*, AbilityRules, AbilityCategory, *UI that is not a Visualiser.
+
+
+================================================================================
+10. HOW TO ADD FEATURES (RECIPES)
+================================================================================
+
+New equipment / augmentation / consumable
+  1. ItemDefinition subclass (EquipmentDefinition, AugmentationDefinition,
+     or ConsumableDefinition) plus any AbilityDefinition it grants.
+  2. Ability subclass with CanExecute / Execute. Implement ITileReachQuery
+     if the HUD should outline reachable tiles; IPreviewable for hover.
+  3. Teach AbilityFactory.CreateAbility the new definition type.
+  4. Mutate loadout only through EquipmentSystem (Equip, Unequip, Transfer,
+     AttachAugmentation, AddConsumable, ConsumeGranting).
+  5. Augmentations cannot be detached. Equipment can Transfer between units.
+     Consumables spend charges and disappear at zero.
+  6. Do not put knockback, blast, or cover-destruction math in the Ability —
+     call KnockbackSystem, AreaEffectSystem, or ObstacleSystem.
+
+New ability
+  1. AbilityDefinition subclass (ScriptableObject).
+  2. Ability subclass with CanExecute / Execute. Implement IPreviewable if
+     the player needs a hover preview. Return a new IPreviewData struct.
+  3. Teach AbilityFactory.CreateAbility the new definition type.
+  4. Teach PreviewVisualiser how to draw the new preview data.
+  5. Add AbilityCategory if the phase rules need to allow/deny it.
+  6. Do not put pathfinding, damage, or LOS inside the Ability — call Systems.
+
+New combat rule (cover, range, crit, status)
+  Put the formula in CombatResolver (or a new System it calls).
+  Preview must use the same function as execution.
+  CombatExecutor applies results. DamageSystem applies HP.
+
+New map / tile rule
+  Authored: FloorDefinition / ObstacleDefinition / ChunkDefinition.
+  Paint ChunkDefinitions in ChunkMapEditorWindow. Unpainted = void.
+  Runtime tile state: TileData.
+  Queries: GridRegistry.
+  Rules that use tiles: a System (Cover, LOS, Movement, Explosive), not MapBuilder.
+  Movement cost lives on FloorDefinition. Explosions live on ObstacleDefinition
+  plus per-cell TileDefinition overrides, executed by ExplosiveSystem.
+
+New run phase
+  1. Add GameState value.
+  2. RunManager transitions in and out.
+  3. New *Manager for that phase (StartX / CompleteX + event).
+  4. UI listens to GameStateManager.StateChanged, same pattern as
+     StagingUI / RewardUI / ChunkSelectionUI.
+  5. PlayerInputManager.EnableGameStateInput must enable the right map.
+  6. AbilityValidator rule set if abilities change.
+
+New unit stat or component
+  Prefer a small component on Unit (like HealthComponent) over bloating Unit.
+  Rolled at spawn: add IntRange on UnitDefinition and a field on UnitSpawnData.
+  Runtime-only: field on Unit, set in Initialise.
+
+New enemy type
+  1. UnitDefinition (Team.Enemy, movement / HP / initiative, ViewPrefab).
+  2. WeaponDefinition for its attack (range, damage). Reuse AttackAbility.
+  3. EnemyBehaviorDefinition if it needs a new tactic. Reuse
+     ApproachAndMeleeBehavior unless the tactic is actually new.
+  4. Teach EnemyBehaviorFactory the new definition type.
+  5. Put the unit on an EncounterDefinition.composition list.
+  6. Do not add class-name switches to EnemyController or PlayerController.
+
+New UI
+  MonoBehaviour view + plain C# controller if it has decisions.
+  Controller talks to systems. View talks to controller and Unity UI.
+  Subscribe to GameState / MenuType in the bootstrapper, not in Awake.
+
+New generated content
+  Generator class + Library/Definition assets. RunGenerator is the only
+  place that assembles a RunData. Do not generate encounters inside
+  CombatManager or ChunkManager.
+
+
+================================================================================
+11. CLEAN / DECOUPLED / SCALABLE RULES
+================================================================================
+
+Constructor injection only
+  Pure C# classes take dependencies in the constructor and store them readonly.
+  MonoBehaviours take dependencies in Initialise(...).
+  No public static Instance except PersistentBootstrapper.
+  No service location from GameObject.Find / FindObjectOfType / GameObject.FindFirstObjectByType.
+
+One reason to change
+  A class is either rules, storage, orchestration, presentation, or content.
+  If you need two of those, split the class.
+
+State has one owner
+  Grid occupancy: GridRegistry + MovementSystem.Place/Commit/Remove.
+  Unit existence: UnitManager + UnitRegistry.
+  Visibility: VisionSystem + VisionRegistry / MemoryRegistry.
+  Turns: TurnSystem + TurnRegistry.
+  Phase: GameStateManager.
+  Overlay menu: MenuManager.
+  Loadout: EquipmentSystem + Unit.Loadout (EquipmentComponent).
+  Hunker: HunkerSystem + Unit.IsHunkered.
+  Do not cache a second copy of this state on a Visualiser or Manager.
+
+Events over polling
+  Systems expose events. Bootstrapper wires them. Do not Update() poll
+  registries to detect “combat over”, “chunk loaded”, or “unit died”.
+
+Preview is not execute
+  Any player-facing forecast must go through IPreviewable / *Resolver.Preview*
+  and must not mark HasMoved/HasAttacked, move occupants, roll damage for
+  real, or fire OnUnitDied.
+
+Interfaces at boundaries
+  ICommand, IUnitController, IEnemyBehavior, ISelectable, ITargetable, IHasTeam,
+  IDamageable, IPreviewable, IPreviewData, ITileReachQuery.
+  Depend on these when crossing combat / selection / command boundaries.
+  Do not make Unit the parameter type if ITargetable or IDamageable is enough.
+
+Keep SimulationBootstrapper thin
+  It is already large. Add construction and event lines only.
+  Never add gameplay if/else there.
+
+Determinism later
+  Generators already have commented seed parameters. When you touch a
+  generator, thread a seed through instead of sprinkling Random.Range.
+  CombatResolver rolls should eventually use the same seeded RNG.
+
+Folder + name consistency is architecture
+  A new class in the wrong folder, or named *Manager when it is a System,
+  will be copied. Name it correctly on the first commit.
+
+
+================================================================================
+12. DO NOT SPREAD THESE EXISTING DEBTS
+================================================================================
+
+These exist today. Fix them when you are already in the file. Do not copy them.
+
+- Unused / editor usings in runtime scripts (NUnit.Framework, UnityEditor,
+  Unity.VisualScripting, Unity.GraphToolkit.Editor, TreeEditor, etc.).
+- Magic numbers (grid size 24, roster 7/3, starting spawn x=1, ability hotkeys).
+  Promote to serialized fields on the bootstrapper or a Definition.
+  - // temp comments and stub methods (PerkSystem.GenerateChoices,
+  RewardManager.HandleLevelUp, random names).
+  Replace with the real design; do not add a second temp path.
+- ICommand and IPreviewData are empty markers. Keep them, but put shared
+  members on them only when a second implementor needs them.
+- PlayerController.IsBusy is the movement gate (set on OnMovementStarted,
+  cleared on OnMovementFinished). Do not add a second busy flag.
+- TargetingSystem depends on PreviewVisualiser (presentation in a system).
+  Do not add more Visualiser dependencies to Systems. Prefer events or
+  an IPreviewSink interface if you must.
+- Dead paths: UnitMovedEvent is unused; ChunkRegistry is unused. Do not
+  wire new features through these.
+- StagingUI / ChunkSelectionUI / StagingManager / ChunkSelectionManager are
+  leftover scene scripts. Do not wire them back into RunManager.
+- Root-level script sprawl. New files go in domain folders.
+- Debug.Log left in combat/path/cover hot paths. Do not add more.
+
+
+================================================================================
+13. UNITY / PROJECT HYGIENE
+================================================================================
+
+- Engine: Unity 6000.4, URP, 2D tilemap, Input System, TextMesh Pro.
+- Do not edit GameInputActions.cs by hand. Change the .inputactions asset.
+- Do not edit TextMesh Pro example scripts.
+- Do not commit or rely on Assets/_Recovery scenes.
+- Keep runtime code free of UnityEditor usings. Editor tools go in an
+  Editor/ assembly or #if UNITY_EDITOR (ChunkBakerEditor is the pattern).
+- Prefabs and ScriptableObjects are content. Code reads them; code does not
+  bake designer numbers into itself.
+- No new packages unless the task requires them and you say so.
+- Do not introduce ECS, a third-party DI container, or a second event bus.
+  The current constructor + C# event style is the bus.
+
+
+================================================================================
+14. WORKING AGREEMENT FOR AGENTS
+================================================================================
+
+1. Read this file. Then read the composition root and the files you will touch.
+2. State which layer your change belongs to before writing code.
+3. Match existing names, injection, and event wiring.
+4. If a change needs a new dependency, add it to the constructor / Initialise
+   and wire it in SimulationBootstrapper. Do not reach across layers.
+5. Prefer extending a System + Registry over growing a Manager or MonoBehaviour.
+6. After coding, check you did not:
+   - mutate state from a Visualiser or UI
+   - add a singleton
+   - put a new script in Assets/Scripts/ root
+   - duplicate cover / LOS / path / damage math
+   - bypass CommandProcessor for a player-initiated simulation change
+7. Keep diffs scoped. Do not refactor unrelated debt unless it blocks the task.
+8. If the architecture must change, update THIS FILE in the same change.
+
+
+End of guide.
