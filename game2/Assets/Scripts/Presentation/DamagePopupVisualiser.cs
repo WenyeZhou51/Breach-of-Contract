@@ -22,6 +22,11 @@ public class DamagePopupVisualiser : MonoBehaviour
         BuildCanvas();
     }
 
+    // Damage is applied instantly by the simulation, but the shot/blast
+    // presentation takes time to land. Hold the popup until the impact moment.
+    // Keep in sync with CombatVfxVisualiser.ShootWindupSeconds + tracer flight.
+    private const float ImpactDelaySeconds = 0.4f;
+
     public void HandleDamageApplied(AttackResult result)
     {
         if (result.Target is not Unit unit)
@@ -29,14 +34,13 @@ public class DamagePopupVisualiser : MonoBehaviour
             return;
         }
 
-        Vector3 worldPos = ResolveWorldPosition(unit);
         if (result.Immune)
         {
-            StartCoroutine(PlayPopup(worldPos, "IMMUNE", new Color(0.72f, 0.86f, 1f, 1f)));
+            StartCoroutine(PlayPopup(unit, "IMMUNE", new Color(0.72f, 0.86f, 1f, 1f)));
             return;
         }
 
-        StartCoroutine(PlayPopup(worldPos, result.FinalDamage.ToString(), NumberColor));
+        StartCoroutine(PlayPopup(unit, result.FinalDamage.ToString(), NumberColor));
     }
 
     private Vector3 ResolveWorldPosition(Unit unit)
@@ -44,14 +48,19 @@ public class DamagePopupVisualiser : MonoBehaviour
         UnitView view = unitViewRegistry != null ? unitViewRegistry.GetUnitView(unit) : null;
         if (view != null)
         {
-            return view.transform.position + Vector3.up * 0.85f;
+            return view.transform.position + Vector3.up * 1.7f;
         }
 
-        return gridCoordinateSystem.GridToWorld(unit.GridPos) + Vector3.up * 0.85f;
+        return gridCoordinateSystem.GridToWorld(unit.GridPos) + Vector3.up * 1.7f;
     }
 
-    private IEnumerator PlayPopup(Vector3 worldPos, string label, Color numberColor)
+    private IEnumerator PlayPopup(Unit unit, string label, Color numberColor)
     {
+        yield return new WaitForSeconds(ImpactDelaySeconds);
+
+        // Resolve the anchor after the delay so knockback / movement during the
+        // impact presentation does not leave the popup floating in empty space.
+        Vector3 worldPos = ResolveWorldPosition(unit);
         GameObject popup = CreatePopup(label, numberColor);
         RectTransform rect = popup.GetComponent<RectTransform>();
         CanvasGroup group = popup.GetComponent<CanvasGroup>();

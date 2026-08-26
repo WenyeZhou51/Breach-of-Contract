@@ -8,7 +8,8 @@ In this roguelike turn-based strategy game on a grid, the slightest miscalculati
 
 A run is a chain of **isolated fights**, not a continuous campaign map. You draft (or start with) a four-person roster, drop into a single hand-painted chunk, resolve combat, take rewards and level-ups, then load a new map. There is no overworld traversal between encounters.
 
-Combat is **turn-based, cover-aware, and played on an 8-direction isometric grid**. Each round is a player phase, then an enemy phase. During the player phase you can freely switch between unfinished mercs: moving does not lock the rest of the squad. Attacking or ending a turn completes that unit. When every living player unit is done, enemies act one by one.
+Combat is **turn-based, cover-aware, and played on a flat 8-direction grid**
+shown in a **3D orthographic isometric view** (no gameplay height). Each round is a player phase, then an enemy phase. During the player phase you can freely switch between unfinished mercs: moving does not lock the rest of the squad. Attacking or ending a turn completes that unit. When every living player unit is done, enemies act one by one.
 
 The loop is built around scarcity and positioning:
 

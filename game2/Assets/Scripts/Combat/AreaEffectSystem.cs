@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,6 +8,8 @@ public class AreaEffectSystem
     private readonly GridGeometry gridGeometry;
     private readonly DamageSystem damageSystem;
     private readonly ObstacleSystem obstacleSystem;
+
+    public event Action<Unit, Vector3Int, IReadOnlyList<Vector3Int>> BlastResolved;
 
     public AreaEffectSystem(
         GridRegistry gridRegistry,
@@ -35,9 +38,13 @@ public class AreaEffectSystem
         return tiles;
     }
 
-    public void Execute(Unit source, Vector3Int origin, int radius, int damage, bool destroyCover)
+    public void Execute(Unit source, Vector3Int origin, int radius, int damage, bool destroyCover, bool notifyPresentation = true)
     {
         List<Vector3Int> tiles = GetAffectedTiles(origin, radius);
+        if (notifyPresentation)
+        {
+            BlastResolved?.Invoke(source, origin, tiles);
+        }
 
         foreach (Vector3Int tile in tiles)
         {

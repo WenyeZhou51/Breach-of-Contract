@@ -1,48 +1,79 @@
-using Unity.VisualScripting;
-using UnityEditor.SearchService;
+using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Tilemaps;
-using UnityEngine.WSA;
 
-public class ObstacleVisualiser: MonoBehaviour
+public class ObstacleVisualiser : MonoBehaviour
 {
-    [SerializeField] private Tilemap obstacleTilemap;
-
     private GridRegistry gridRegistry;
     private VisionRegistry visionRegistry;
+    private GridCoordinateSystem gridCoordinateSystem;
+    private Transform root;
+    private readonly List<GameObject> occluders = new List<GameObject>();
 
-    public void Initialise(GridRegistry gridRegistry, VisionRegistry visionRegistry)
+    /// <summary>Spawned vision-blocking obstacles (walls) that can hide units from the camera.</summary>
+    public IReadOnlyList<GameObject> Occluders => occluders;
+
+    public void Initialise(
+        GridRegistry gridRegistry,
+        VisionRegistry visionRegistry,
+        GridCoordinateSystem gridCoordinateSystem)
     {
         this.gridRegistry = gridRegistry;
         this.visionRegistry = visionRegistry;
+        this.gridCoordinateSystem = gridCoordinateSystem;
+        EnsureRoot();
     }
 
     public void Refresh(Team team)
     {
-        obstacleTilemap.ClearAllTiles();
+        EnsureRoot();
+        Clear();
+
+        if (gridRegistry == null || gridCoordinateSystem == null)
+        {
+            return;
+        }
 
         foreach (var kvp in gridRegistry.GetAllTiles())
         {
             Vector3Int pos = kvp.Key;
-            TileData data = kvp.Value;
-
-            if (visionRegistry.IsVisible(team, pos))
+            if (visionRegistry == null || visionRegistry.IsVisible(team, pos))
             {
-                RenderTile(pos, data);
+                RenderTile(pos, kvp.Value);
             }
         }
     }
 
     public void RenderTile(Vector3Int pos, TileData tileData)
     {
-        if (tileData.Obstacle != null)
+        if (tileData.Obstacle != null && tileData.Obstacle.definition != null)
         {
-            obstacleTilemap.SetTile(pos, tileData.Obstacle.definition.tile);
+            GameObject instance = WorldPresentationFactory.CreateObstacle(root, pos, gridCoordinateSystem, tileData.Obstacle.definition);
+            if (tileData.Obstacle.definition.blocksVision)
+            {
+                occluders.Add(instance);
+            }
         }
     }
 
     public void Clear()
     {
-        obstacleTilemap.ClearAllTiles();
+        EnsureRoot();
+        occluders.Clear();
+        for (int i = root.childCount - 1; i >= 0; i--)
+        {
+            Destroy(root.GetChild(i).gameObject);
+        }
+    }
+
+    private void EnsureRoot()
+    {
+        if (root != null)
+        {
+            return;
+        }
+
+        GameObject rootObject = new GameObject("ObstacleRoot");
+        rootObject.transform.SetParent(transform, false);
+        root = rootObject.transform;
     }
 }

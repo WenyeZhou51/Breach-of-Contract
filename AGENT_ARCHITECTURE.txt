@@ -7,11 +7,13 @@ Do not invent a parallel architecture. Extend the one that already exists.
 1. WHAT THIS PROJECT IS
 ================================================================================
 
-Breach of Contract is a Unity 6 (6000.4) 2D isometric, turn-based tactical
-roguelike. One run is a series of isolated fights. The player drafts a
-roster, then each fight loads a single chunk as its own map (not continuous
-with the last). After combat, rewards / level-ups, then the next isolated
-fight. Combat is cover- and fog-of-war-based on an 8-direction grid.
+Breach of Contract is a Unity 6 (6000.4) 3D-isometric, turn-based tactical
+roguelike. Combat is played on a flat 8-direction grid with no gameplay height;
+the camera is an orthographic 3D isometric view of that plane. One run is a
+series of isolated fights. The player drafts a roster, then each fight loads a
+single chunk as its own map (not continuous with the last). After combat,
+rewards / level-ups, then the next isolated fight. Combat is cover- and
+fog-of-war-based.
 
 The Unity project lives in game2/. Gameplay code lives in
 game2/Assets/Scripts/. Scenes: Bootstrap -> MainMenu -> Run.
@@ -122,7 +124,7 @@ Visualiser
   ObstacleVisualiser, RememberedObstacleVisualiser, UnitVisualiser,
   MovementVisualiser, PreviewVisualiser, SelectionVisualiser,
   MovementRangeVisualiser, AttackTargetVisualiser, DamagePopupVisualiser,
-  EnemyIntentionVisualiser.
+  EnemyIntentionVisualiser, CombatVfxVisualiser, ObstacleOcclusionVisualiser.
 
 View
   Scene object bound to one domain object.
@@ -254,6 +256,12 @@ Input
   and fades. DamageSystem.DamageApplied (fired before TakeDamage) drives
   DamagePopupVisualiser: rounded rect, jagged-circle damage icon, number.
   Visualisers/views never write health.
+  Impact timing: the simulation applies damage instantly, but presentation
+  delays the reaction (~0.4s ImpactDelaySeconds) so hit anims, popups, pips,
+  and death clips land with the tracer / grenade arc. CombatVfxVisualiser
+  sequences shoot windup -> muzzle flash -> tracer -> hit. Keep the delay
+  constants in CombatVfxVisualiser, DamagePopupVisualiser, HealthPipView,
+  and UnitView in sync. Do not delay the simulation itself.
 
 Selection / targeting
   Turn start auto-activates the current unit (border + movement range).
@@ -263,10 +271,14 @@ Selection / targeting
   or AttackTargetVisualiser when Attack is armed: every tile in weapon
   reach uses a thick yellow outline of the actual tile sprite; tiles
   occupied by a living ally or enemy are filled red.
-  Hovering or clicking an enemy shows EnemyIntentionVisualiser: an opaque
-  outlined stroke that bends with quadratic fillets at corners, plus a
-  thinner dashed attack line offset off the move path. Do not stack
-  translucent discs or rectangles at joints. Clicking an enemy also opens EnemyInspectView:
+  Hovering or clicking an enemy shows EnemyIntentionVisualiser: a
+  semi-transparent red arrow ribbon (procedural mesh, quadratic fillets at
+  corners, Breach/IntentionArrow shader) ending in an arrowhead on the move
+  tile; when attacking, a pulsing red crosshair (Breach/TargetMark) plus a
+  yellow tile outline (Breach/TileOutline) on the victim's tile and a
+  scrolling yellow dashed arrow (Breach/DashedLine) from attack origin to
+  victim. Do not stack translucent discs or rectangles at joints.
+  Clicking an enemy also opens EnemyInspectView:
   squad index, portrait, range / move / HP / damage, and the authored
   EnemyBehaviorDefinition.PatternDescription.
   Hover over a reachable tile previews the path.
@@ -294,12 +306,13 @@ Move
 Attack
   AttackAbility.Execute
     -> CombatExecutor.ExecuteAttack
+    -> CombatExecutor.AttackResolved (presentation: shoot clip + tracer)
     -> CombatResolver.ResolveAttack (always hits; damage roll only)
     -> DamageSystem.ApplyDamage
     -> DamageSystem.DamageApplied (presentation reads this before HP changes)
     -> IDamageable.TakeDamage
     -> HealthComponent.Died
-    -> UnitManager.KillUnit
+    -> UnitManager.KillUnit (death clip, then destroy view)
     -> ObjectiveSystem.OnUnitDied
 
 Kick (The Boot equipment)
@@ -362,8 +375,27 @@ Grid
   ObstacleDefinition.explosive barrels store explosionDamage / explosionRadius
   (per-cell overrides on TileDefinition). ExplosiveSystem detonates them.
   GridGeometry: ranges, octile distance. Grid size is currently 24.
-  GridCoordinateSystem: isometric world <-> grid.
+  GridCoordinateSystem: flat XZ world <-> grid. Gameplay has no height.
+  The isometric look is camera-only (orthographic, ~30 pitch / 45 yaw).
+  Q/E rotate yaw 90 degrees; WASD pan is relative to current yaw.
+  End Turn is Space (E is camera rotate). Floor tiles are unlit white quads
+  with a thick black border; movement/attack overlays tint those cells.
   Knockback into a missing GridRegistry tile is a void fall, not leftover HP.
+  Map authoring still paints 2D tiles in ChunkMapEditorWindow; runtime
+  FloorVisualiser / ObstacleVisualiser spawn 3D placeholder meshes from
+  FloorDefinition / ObstacleDefinition. Mixamo FBX under Assets/Anim/ is
+  presentation-only (UnitViewFactory + UnitAnimationDriver).
+  ObstacleOcclusionVisualiser (XCOM-style) fades any wall (blocksVision
+  obstacle, tracked by ObstacleVisualiser.Occluders) that sits inside a beam
+  from a living player unit toward the orthographic camera down to ~32%
+  alpha (PresentationMaterials.MakeTransparent flips the per-instance
+  Breach/UnlitColor material to alpha blending), restoring it when clear.
+  Custom shaders live in Assets/Shaders and are registered in
+  GraphicsSettings m_AlwaysIncludedShaders: Breach/UnlitColor,
+  Breach/TracerTrail (additive TrailRenderer streak used by the 3-round
+  burst in CombatVfxVisualiser), Breach/IntentionArrow, Breach/DashedLine,
+  Breach/TargetMark, Breach/TileOutline. Movement range + hover path tint
+  blue; enemy intention is red/yellow.
 
 Chunk lifetime
   ChunkManager.LoadIsolatedMap
@@ -477,7 +509,7 @@ do not grow it.
   Vision/               LOS, vision, memory
   Turns/                TurnSystem, TurnRegistry
   Input/                PlayerInputManager, generated GameInputActions
-  Presentation/         Visualisers, camera, movement range
+  Presentation/         Visualisers, camera, movement range, 3D overlays, VFX
   Presentation/Menus/   main/pause/roster menus
   Presentation/HUD/     CombatHUD, debug HUD
   Presentation/Selection/
@@ -651,7 +683,14 @@ These exist today. Fix them when you are already in the file. Do not copy them.
 13. UNITY / PROJECT HYGIENE
 ================================================================================
 
-- Engine: Unity 6000.4, URP, 2D tilemap, Input System, TextMesh Pro.
+- Engine: Unity 6000.4, URP 3D (Universal Renderer) for combat view, Input
+  System, TextMesh Pro. Runtime world is 3D isometric; the chunk painter still
+  uses 2D tiles as authored data. Keep the unused 2D renderer in the URP list
+  for editor tools; do not make it the default.
+- Combat presentation: UnitView is a 3D model + PlayableGraph clips, not a
+  SpriteRenderer. Visualisers must not go back to Tilemap.SetTile for the live
+  fight. Overlay highlights are XZ quads. Picking is Physics raycasts, not
+  Physics2D.
 - Do not edit GameInputActions.cs by hand. Change the .inputactions asset.
 - Do not edit TextMesh Pro example scripts.
 - Do not commit or rely on Assets/_Recovery scenes.

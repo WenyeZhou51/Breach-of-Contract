@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,6 +8,8 @@ public class ExplosiveSystem
     private readonly AreaEffectSystem areaEffectSystem;
     private readonly ObstacleSystem obstacleSystem;
     private readonly HashSet<Vector3Int> detonating = new HashSet<Vector3Int>();
+
+    public event Action<Unit, Vector3Int> BarrelDetonated;
 
     public ExplosiveSystem(
         GridGeometry gridGeometry,
@@ -61,10 +64,11 @@ public class ExplosiveSystem
         int radius = Mathf.Max(0, barrel.explosionRadius);
 
         obstacleSystem.DestroyObstacle(pos);
+        BarrelDetonated?.Invoke(source, pos);
 
         if (damage > 0 || radius >= 0)
         {
-            areaEffectSystem.Execute(source, pos, radius, damage, true);
+            areaEffectSystem.Execute(source, pos, radius, damage, true, false);
         }
 
         detonating.Remove(pos);

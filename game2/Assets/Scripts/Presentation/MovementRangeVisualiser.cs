@@ -1,38 +1,22 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
 public class MovementRangeVisualiser : MonoBehaviour
 {
-    private Tilemap rangeTilemap;
-    private TileBase rangeTile;
+    private GridTileOverlay overlay;
 
-    public void Initialise(PreviewVisualiser previewVisualiser)
+    public void Initialise(GridCoordinateSystem gridCoordinateSystem)
     {
-        rangeTilemap = previewVisualiser.CreateOverlayTilemap("MovementRangeTilemap", 0);
-        rangeTile = previewVisualiser.CreateTintedTile(new Color(0.86f, 0.72f, 0.22f, 0.42f));
+        overlay = new GridTileOverlay(transform, gridCoordinateSystem, 0.06f, false);
     }
 
     public void Show(IReadOnlyList<Vector3Int> tiles)
     {
-        Clear();
-
-        if (rangeTilemap == null || rangeTile == null || tiles == null)
-        {
-            return;
-        }
-
-        foreach (Vector3Int tile in tiles)
-        {
-            rangeTilemap.SetTile(tile, rangeTile);
-        }
+        overlay?.Show(tiles, new Color(0.25f, 0.55f, 0.95f, 0.5f));
     }
 
     public void Clear()
     {
-        if (rangeTilemap != null)
-        {
-            rangeTilemap.ClearAllTiles();
-        }
+        overlay?.Clear();
     }
 }

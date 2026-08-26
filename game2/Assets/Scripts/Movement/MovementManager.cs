@@ -40,16 +40,24 @@ public class MovementManager: MonoBehaviour
             yield break;
         }
 
-        foreach (Vector3Int step in result.Path)
+        movementVisualiser.SetMoving(result.Mover, true);
+        try
         {
-            if (step == result.Mover.GridPos)
+            foreach (Vector3Int step in result.Path)
             {
-                continue;
+                if (step == result.Mover.GridPos)
+                {
+                    continue;
+                }
+
+                yield return movementVisualiser.AnimateMove(result.Mover, step);
+
+                movementSystem.CommitStep(result.Mover, step);
             }
-
-            yield return movementVisualiser.AnimateMove(result.Mover, step);
-
-            movementSystem.CommitStep(result.Mover, step);
+        }
+        finally
+        {
+            movementVisualiser.SetMoving(result.Mover, false);
         }
 
         OnMovementFinished?.Invoke(result.Mover);

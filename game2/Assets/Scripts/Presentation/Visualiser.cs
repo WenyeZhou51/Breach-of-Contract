@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class Visualiser: MonoBehaviour
+public class Visualiser : MonoBehaviour
 {
     [SerializeField] private FogOfWarVisualiser fogOfWarVisualiser;
     [SerializeField] private ObstacleVisualiser obstacleVisualiser;
@@ -11,6 +11,9 @@ public class Visualiser: MonoBehaviour
 
     private GridRegistry gridRegistry;
     private GridCoordinateSystem gridCoordinateSystem;
+    private CameraManager cameraManager;
+
+    public ObstacleVisualiser ObstacleVisualiser => obstacleVisualiser;
 
     public void Initialise(
         GridRegistry gridRegistry,
@@ -19,15 +22,17 @@ public class Visualiser: MonoBehaviour
         UnitRegistry unitRegistry,
         UnitViewRegistry unitViewRegistry,
         ChunkManager chunkManager,
-        GridCoordinateSystem gridCoordinateSystem)
+        GridCoordinateSystem gridCoordinateSystem,
+        CameraManager cameraManager)
     {
         this.gridRegistry = gridRegistry;
         this.gridCoordinateSystem = gridCoordinateSystem;
+        this.cameraManager = cameraManager;
 
-        fogOfWarVisualiser.Initialise(gridRegistry, visionRegistry, chunkManager);
-        obstacleVisualiser.Initialise(gridRegistry, visionRegistry);
-        floorVisualiser.Initialise(gridRegistry);
-        rememberedObstacleVisualiser.Initialise(gridRegistry, memoryRegistry);
+        fogOfWarVisualiser.Initialise(gridRegistry, visionRegistry, chunkManager, gridCoordinateSystem);
+        obstacleVisualiser.Initialise(gridRegistry, visionRegistry, gridCoordinateSystem);
+        floorVisualiser.Initialise(gridRegistry, gridCoordinateSystem);
+        rememberedObstacleVisualiser.Initialise(gridRegistry, memoryRegistry, visionRegistry, gridCoordinateSystem);
         unitVisualiser.Initialise(unitRegistry, unitViewRegistry, visionRegistry);
     }
 
@@ -103,14 +108,17 @@ public class Visualiser: MonoBehaviour
             return;
         }
 
-        Camera camera = Camera.main;
-        if (camera == null)
+        Vector3 center = sum / count;
+        if (cameraManager != null)
         {
+            cameraManager.FocusOn(center);
             return;
         }
 
-        Vector3 center = sum / count;
-        Vector3 cameraPos = camera.transform.position;
-        camera.transform.position = new Vector3(center.x, center.y, cameraPos.z);
+        Camera camera = Camera.main;
+        if (camera != null)
+        {
+            camera.transform.GetComponent<CameraManager>()?.FocusOn(center);
+        }
     }
 }

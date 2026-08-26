@@ -103,11 +103,16 @@ public class UnitManager
         Debug.Log($"Killed unit {unit.Name} at {unit.GridPos}");
 
         turnSystem.RemoveUnit(unit);
-        unitViewRegistry.RemoveUnitView(unit);
+        UnitView view = unitViewRegistry.Unregister(unit);
         movementSystem.RemoveUnit(unit);
         unitRegistry.RemoveUnit(unit.Team, unit);
 
         OnUnitDied?.Invoke(unit);
+
+        if (view != null)
+        {
+            view.PlayDeathAndDestroy();
+        }
     }
 
     public void HandleDisplacement(Unit unit, Vector3Int from, Vector3Int to)
@@ -115,7 +120,7 @@ public class UnitManager
         UnitView view = unitViewRegistry.GetUnitView(unit);
         if (view != null)
         {
-            view.SetPosition(to);
+            view.SlideTo(to);
         }
     }
 

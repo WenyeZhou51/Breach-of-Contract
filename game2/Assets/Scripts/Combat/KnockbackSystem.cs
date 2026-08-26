@@ -10,6 +10,7 @@ public class KnockbackSystem
 
     public event Action<Unit, Vector3Int, Vector3Int> OnUnitDisplaced;
     public event Action<Unit, Vector3Int> OnUnitFellIntoVoid;
+    public event Action<Unit, Unit, KnockbackResult> KnockbackExecuted;
 
     public KnockbackSystem(
         GridRegistry gridRegistry,
@@ -83,6 +84,8 @@ public class KnockbackSystem
         {
             return;
         }
+
+        KnockbackExecuted?.Invoke(source, result.Target, result);
 
         Vector3Int origin = result.Origin;
 

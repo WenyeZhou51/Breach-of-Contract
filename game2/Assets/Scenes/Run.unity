@@ -1032,9 +1032,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f19830a9002acc149a1ddb72d914b799, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunManager
-  tileWidth: 1
+  tileWidth: 2
   tileHeight: 0.5
-  tileCenterOffset: {x: 0, y: 0.5, z: 0}
+  tileCenterOffset: {x: 0, y: 0, z: 0}
   maxRosterSize: 4
   progressionDefinition: {fileID: 11400000, guid: f8f83f49cbfad2746ba9663dbbc13e71, type: 2}
   movementManager: {fileID: 302949320}

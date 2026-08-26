@@ -35,7 +35,6 @@ public class MovementSystem
 
         if (path == null || path.Count == 0)
         {
-            Debug.Log("No path found");
             return MoveResult.Fail();
         }
 

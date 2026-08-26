@@ -21,6 +21,9 @@ public class PlayerInputManager : MonoBehaviour
     private EnemyIntentionPresenter enemyIntentionPresenter;
 
     private Camera mainCamera;
+    private GridCoordinateSystem gridCoordinateSystem;
+
+    public CameraManager CameraRig => cameraManager;
 
     private void Awake()
     {
@@ -64,6 +67,17 @@ public class PlayerInputManager : MonoBehaviour
         this.enemyIntentionPresenter = enemyIntentionPresenter;
     }
 
+    public void ConfigureWorld(GridCoordinateSystem gridCoordinateSystem)
+    {
+        this.gridCoordinateSystem = gridCoordinateSystem;
+        if (mainCamera == null)
+        {
+            mainCamera = Camera.main;
+        }
+
+        cameraManager.ConfigureIsometric(gridCoordinateSystem != null ? gridCoordinateSystem.CellSize : 0f);
+    }
+
     private void Update()
     {
         if (!Input.GamePlay.enabled)
@@ -80,11 +94,13 @@ public class PlayerInputManager : MonoBehaviour
             lastDragPos = mousePos;
         }
 
-        Vector2 worldPos = GetMouseWorldPosition();
+        Vector3 worldPos = GetMouseWorldPosition();
         HandleHover(worldPos);
 
         cameraManager.Move(cameraMoveInput);
         cameraManager.Zoom(cameraZoom);
+        cameraZoom = 0f;
+        HandleCameraRotate();
     }
 
     public void OnStateChanged(GameState state)
@@ -141,10 +157,9 @@ public class PlayerInputManager : MonoBehaviour
             return;
         }
 
-        Vector2 worldPos = GetMouseWorldPosition();
-        Collider2D hit = Physics2D.OverlapPoint(worldPos);
-        UnitView unitView = hit != null ? hit.GetComponent<UnitView>() : null;
+        UnitView unitView = RaycastUnit();
         Unit unit = unitView != null ? unitView.GetUnit() : null;
+        Vector3 worldPos = GetMouseWorldPosition();
 
         if (unit != null)
         {
@@ -211,6 +226,25 @@ public class PlayerInputManager : MonoBehaviour
         }
     }
 
+    private void HandleCameraRotate()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null || cameraManager == null)
+        {
+            return;
+        }
+
+        if (keyboard.qKey.wasPressedThisFrame)
+        {
+            cameraManager.RotateYaw(-90f);
+        }
+
+        if (keyboard.eKey.wasPressedThisFrame)
+        {
+            cameraManager.RotateYaw(90f);
+        }
+    }
+
     private void HandleHover(Vector3 worldPos)
     {
         if (controller == null || draggingCamera)
@@ -218,20 +252,42 @@ public class PlayerInputManager : MonoBehaviour
             return;
         }
 
-        controller.OnMouseMoved(worldPos);
-        enemyIntentionPresenter?.HandleWorldHover(worldPos);
+        UnitView unitView = RaycastUnit();
+        Vector3 hoverWorld = unitView != null ? unitView.transform.position : worldPos;
+        controller.OnMouseMoved(hoverWorld);
+        enemyIntentionPresenter?.HandleWorldHover(hoverWorld);
     }
 
-    private Vector2 GetMouseWorldPosition()
+    private Vector3 GetMouseWorldPosition()
     {
-        Vector3 screen = mousePos;
-        if (mainCamera != null)
+        if (mainCamera == null)
         {
-            screen.z = Mathf.Abs(mainCamera.transform.position.z);
-            return mainCamera.ScreenToWorldPoint(screen);
+            mainCamera = Camera.main;
+        }
+
+        if (gridCoordinateSystem != null &&
+            gridCoordinateSystem.TryScreenToWorld(mainCamera, mousePos, out Vector3 worldPos))
+        {
+            return worldPos;
         }
 
         return mousePos;
+    }
+
+    private UnitView RaycastUnit()
+    {
+        if (mainCamera == null)
+        {
+            return null;
+        }
+
+        Ray ray = mainCamera.ScreenPointToRay(mousePos);
+        if (!Physics.Raycast(ray, out RaycastHit hit, 250f))
+        {
+            return null;
+        }
+
+        return hit.collider.GetComponentInParent<UnitView>();
     }
 
     private static bool IsPointerOverUi()

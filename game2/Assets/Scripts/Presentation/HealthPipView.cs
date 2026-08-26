@@ -12,12 +12,14 @@ public class HealthPipView : MonoBehaviour
     private Transform pipRoot;
     private Color filledColor;
     private Coroutine loseRoutine;
+    private float height = 1.9f;
 
-    public void Bind(Unit boundUnit, SpriteRenderer bodyRenderer)
+    public void Bind(Unit boundUnit, float pipHeight)
     {
         Unbind();
 
         unit = boundUnit;
+        height = pipHeight;
         if (unit == null)
         {
             return;
@@ -27,9 +29,26 @@ public class HealthPipView : MonoBehaviour
             ? new Color(0.96f, 0.86f, 0.32f, 1f)
             : new Color(0.86f, 0.18f, 0.16f, 1f);
 
-        EnsureRoot(bodyRenderer);
+        EnsureRoot();
         Rebuild(unit.healthComponent.CurrentHealth);
         unit.healthComponent.Damaged += HandleDamaged;
+    }
+
+    private void LateUpdate()
+    {
+        if (pipRoot == null)
+        {
+            return;
+        }
+
+        Camera camera = Camera.main;
+        if (camera == null)
+        {
+            return;
+        }
+
+        pipRoot.position = transform.position + Vector3.up * height;
+        pipRoot.rotation = Quaternion.LookRotation(camera.transform.forward, Vector3.up);
     }
 
     private void OnDestroy()
@@ -62,8 +81,14 @@ public class HealthPipView : MonoBehaviour
         loseRoutine = StartCoroutine(PlayLoss(previous, current));
     }
 
+    // Matches the shot/blast presentation delay so pips react on impact,
+    // not the instant the simulation applies damage.
+    private const float ImpactDelaySeconds = 0.4f;
+
     private IEnumerator PlayLoss(int previous, int current)
     {
+        yield return new WaitForSeconds(ImpactDelaySeconds);
+
         int from = Mathf.Clamp(previous, 0, pips.Count);
         int to = Mathf.Clamp(current, 0, pips.Count);
 
@@ -112,8 +137,7 @@ public class HealthPipView : MonoBehaviour
         SpriteRenderer fallingRenderer = falling.AddComponent<SpriteRenderer>();
         fallingRenderer.sprite = pip.sprite;
         fallingRenderer.color = Color.white;
-        fallingRenderer.sortingLayerID = pip.sortingLayerID;
-        fallingRenderer.sortingOrder = pip.sortingOrder + 2;
+        fallingRenderer.sortingOrder = 40;
 
         float duration = 0.45f;
         float elapsed = 0f;
@@ -133,7 +157,7 @@ public class HealthPipView : MonoBehaviour
         Destroy(falling);
     }
 
-    private void EnsureRoot(SpriteRenderer bodyRenderer)
+    private void EnsureRoot()
     {
         if (pipRoot != null)
         {
@@ -144,14 +168,7 @@ public class HealthPipView : MonoBehaviour
 
         GameObject root = new GameObject("HealthPips");
         root.transform.SetParent(transform, false);
-
-        float height = 2f;
-        if (bodyRenderer != null && bodyRenderer.sprite != null)
-        {
-            height = bodyRenderer.sprite.bounds.size.y;
-        }
-
-        root.transform.localPosition = new Vector3(0f, height + 0.16f, 0f);
+        root.transform.localPosition = new Vector3(0f, height, 0f);
         pipRoot = root.transform;
     }
 
@@ -166,32 +183,22 @@ public class HealthPipView : MonoBehaviour
 
         int max = Mathf.Max(0, unit.healthComponent.MaxHealth);
         const float width = 0.09f;
-        const float height = 0.18f;
+        const float pipHeight = 0.18f;
         const float gap = 0.035f;
         float total = max * width + Mathf.Max(0, max - 1) * gap;
         float startX = -total * 0.5f + width * 0.5f;
-
-        int sortingLayer = 0;
-        int sortingOrder = 20;
-        SpriteRenderer body = GetComponent<SpriteRenderer>();
-        if (body != null)
-        {
-            sortingLayer = body.sortingLayerID;
-            sortingOrder = body.sortingOrder + 5;
-        }
 
         for (int i = 0; i < max; i++)
         {
             GameObject pipObject = new GameObject("Pip_" + i);
             pipObject.transform.SetParent(pipRoot, false);
             pipObject.transform.localPosition = new Vector3(startX + i * (width + gap), 0f, 0f);
-            pipObject.transform.localScale = new Vector3(width, height, 1f);
+            pipObject.transform.localScale = new Vector3(width, pipHeight, 1f);
 
             SpriteRenderer renderer = pipObject.AddComponent<SpriteRenderer>();
             renderer.sprite = pipSprite;
             renderer.color = filledColor;
-            renderer.sortingLayerID = sortingLayer;
-            renderer.sortingOrder = sortingOrder;
+            renderer.sortingOrder = 40;
             renderer.enabled = i < currentHealth;
             pips.Add(renderer);
         }

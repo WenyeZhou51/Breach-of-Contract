@@ -137,13 +137,6 @@ public class EnemyIntentionPresenter
             return occupant;
         }
 
-        Collider2D hit = Physics2D.OverlapPoint(worldPos);
-        if (hit == null)
-        {
-            return null;
-        }
-
-        UnitView view = hit.GetComponent<UnitView>();
-        return view != null ? view.GetUnit() : null;
+        return null;
     }
 }

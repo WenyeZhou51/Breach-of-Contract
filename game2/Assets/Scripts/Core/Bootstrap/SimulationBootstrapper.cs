@@ -3,9 +3,9 @@ using UnityEngine;
 
 public class SimulationBootstrapper : MonoBehaviour
 {
-    [SerializeField] private float tileWidth = 1f;
+    [SerializeField] private float tileWidth = 2f;
     [SerializeField] private float tileHeight = 0.5f;
-    [SerializeField] private Vector3 tileCenterOffset = new Vector3(0, 0.5f, 0);
+    [SerializeField] private Vector3 tileCenterOffset = Vector3.zero;
 
     [SerializeField] private int maxRosterSize = 4;
     [SerializeField] private ProgressionDefinition progressionDefinition;
@@ -101,9 +101,11 @@ public class SimulationBootstrapper : MonoBehaviour
     private DamagePopupVisualiser damagePopupVisualiser;
     private SelectionVisualiser selectionVisualiser;
     private SelectedUnitPresenter selectedUnitPresenter;
-    private CombatHUD combatHUD;
+        private CombatHUD combatHUD;
     private EnemyInspectView enemyInspectView;
     private TurnBannerView turnBannerView;
+    private CombatVfxVisualiser combatVfxVisualiser;
+    private ObstacleOcclusionVisualiser obstacleOcclusionVisualiser;
 
     private RunData runData;
     private GameStateManager gameStateManager;
@@ -145,6 +147,7 @@ public class SimulationBootstrapper : MonoBehaviour
         perkSystem = new PerkSystem(perkLibrary);
 
         gridCoordinateSystem = new GridCoordinateSystem(tileWidth, tileHeight, tileCenterOffset);
+        playerInputManager.ConfigureWorld(gridCoordinateSystem);
 
         gridRegistry = new GridRegistry();
         unitRegistry = new UnitRegistry();
@@ -303,13 +306,22 @@ public class SimulationBootstrapper : MonoBehaviour
             gridGeometry);
 
         movementManager.Initialise(movementSystem, movementVisualiser);
-        movementRangeVisualiser.Initialise(previewVisualiser);
-        attackTargetVisualiser.Initialise(previewVisualiser);
+        movementRangeVisualiser.Initialise(gridCoordinateSystem);
+        attackTargetVisualiser.Initialise(gridCoordinateSystem);
+        previewVisualiser.Initialise(gridCoordinateSystem);
         enemyIntentionVisualiser.Initialise(gridCoordinateSystem, unitViewRegistry);
         damagePopupVisualiser.Initialise(unitViewRegistry, gridCoordinateSystem);
         selectionVisualiser.Initialise(unitViewRegistry);
         combatHUD.Initialise(playerController, targetingSystem, abilityValidator);
         enemyInspectView.Initialise();
+
+        combatVfxVisualiser = gameObject.GetComponent<CombatVfxVisualiser>();
+        if (combatVfxVisualiser == null)
+        {
+            combatVfxVisualiser = gameObject.AddComponent<CombatVfxVisualiser>();
+        }
+
+        combatVfxVisualiser.Initialise(unitViewRegistry, gridCoordinateSystem);
 
         turnBannerView = gameObject.GetComponent<TurnBannerView>();
         if (turnBannerView == null)
@@ -333,7 +345,16 @@ public class SimulationBootstrapper : MonoBehaviour
             unitRegistry,
             unitViewRegistry,
             chunkManager,
-            gridCoordinateSystem);
+            gridCoordinateSystem,
+            playerInputManager.CameraRig);
+
+        obstacleOcclusionVisualiser = visualiser.GetComponent<ObstacleOcclusionVisualiser>();
+        if (obstacleOcclusionVisualiser == null)
+        {
+            obstacleOcclusionVisualiser = visualiser.gameObject.AddComponent<ObstacleOcclusionVisualiser>();
+        }
+
+        obstacleOcclusionVisualiser.Initialise(visualiser.ObstacleVisualiser, unitRegistry, unitViewRegistry);
 
         debugHUD.Initialise(turnSystem);
         rosterSelectionMenu.Initialise(rosterSelectionController);
@@ -401,6 +422,10 @@ public class SimulationBootstrapper : MonoBehaviour
         playerController.ActiveUnitChanged += selectedUnitPresenter.HandleActiveUnitChanged;
         playerController.ActiveUnitChanged += combatHUD.HandleActiveUnitChanged;
         damageSystem.DamageApplied += damagePopupVisualiser.HandleDamageApplied;
+        combatExecutor.AttackResolved += combatVfxVisualiser.HandleAttackResolved;
+        areaEffectSystem.BlastResolved += combatVfxVisualiser.HandleBlastResolved;
+        explosiveSystem.BarrelDetonated += combatVfxVisualiser.HandleBarrelDetonated;
+        knockbackSystem.KnockbackExecuted += combatVfxVisualiser.HandleKnockbackExecuted;
 
         movementManager.OnMovementStarted += _ => playerController.SetBusy(true);
         movementManager.OnMovementFinished += playerController.HandleMovementFinished;

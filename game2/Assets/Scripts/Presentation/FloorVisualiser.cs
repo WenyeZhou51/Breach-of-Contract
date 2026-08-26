@@ -1,33 +1,31 @@
-using NUnit.Framework;
-using System;
-using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using UnityEngine;
-using UnityEngine.Tilemaps;
-using UnityEngine.WSA;
-using static UnityEditor.PlayerSettings;
 
 public class FloorVisualiser : MonoBehaviour
 {
-    [SerializeField] private Tilemap floorTilemap;
-
     private GridRegistry gridRegistry;
+    private GridCoordinateSystem gridCoordinateSystem;
+    private Transform root;
 
-    public void Initialise(GridRegistry gridRegistry)
+    public void Initialise(GridRegistry gridRegistry, GridCoordinateSystem gridCoordinateSystem)
     {
         this.gridRegistry = gridRegistry;
+        this.gridCoordinateSystem = gridCoordinateSystem;
+        EnsureRoot();
     }
 
     public void Refresh()
     {
-        floorTilemap.ClearAllTiles();
+        EnsureRoot();
+        Clear();
+
+        if (gridRegistry == null || gridCoordinateSystem == null)
+        {
+            return;
+        }
 
         foreach (var kvp in gridRegistry.GetAllTiles())
         {
-            Vector3Int pos = kvp.Key;
-            TileData data = kvp.Value;
-
-            RenderTile(pos, data);
+            RenderTile(kvp.Key, kvp.Value);
         }
     }
 
@@ -35,12 +33,28 @@ public class FloorVisualiser : MonoBehaviour
     {
         if (tileData.Floor != null)
         {
-            floorTilemap.SetTile(pos, tileData.Floor.tile);
+            WorldPresentationFactory.CreateFloor(root, pos, gridCoordinateSystem, tileData.Floor);
         }
     }
 
     public void Clear()
     {
-        floorTilemap.ClearAllTiles();
+        EnsureRoot();
+        for (int i = root.childCount - 1; i >= 0; i--)
+        {
+            Destroy(root.GetChild(i).gameObject);
+        }
+    }
+
+    private void EnsureRoot()
+    {
+        if (root != null)
+        {
+            return;
+        }
+
+        GameObject rootObject = new GameObject("FloorRoot");
+        rootObject.transform.SetParent(transform, false);
+        root = rootObject.transform;
     }
 }

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Collections;
 using UnityEngine;
 
@@ -13,16 +12,20 @@ public class MovementVisualiser : MonoBehaviour
         this.unitViewRegistry = unitViewRegistry;
     }
 
+    private const float PlayerMoveSpeed = 5.5f;
+    private const float EnemyMoveSpeed = 4.2f;
+
     public IEnumerator AnimateMove(Unit mover, Vector3Int gridPos)
     {
         Vector3 worldPos = grid.GridToWorld(gridPos);
         UnitView view = unitViewRegistry.GetUnitView(mover);
-        float speed = mover != null && mover.Team == Team.Enemy ? 0.85f : 5.5f;
+        float speed = mover != null && mover.Team == Team.Enemy ? EnemyMoveSpeed : PlayerMoveSpeed;
         yield return view.MoveTo(worldPos, speed);
+    }
 
-        if (mover != null && mover.Team == Team.Enemy)
-        {
-            yield return new WaitForSeconds(0.18f);
-        }
+    public void SetMoving(Unit mover, bool moving)
+    {
+        UnitView view = unitViewRegistry.GetUnitView(mover);
+        view?.SetMoving(moving);
     }
 }

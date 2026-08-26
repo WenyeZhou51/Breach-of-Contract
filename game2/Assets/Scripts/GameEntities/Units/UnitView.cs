@@ -3,32 +3,62 @@ using UnityEngine;
 
 public class UnitView : MonoBehaviour, ISelectable
 {
-    private static Sprite shadowSprite;
-    private static Sprite ringSprite;
-
     private GridCoordinateSystem gridCoordinateSystem;
     private Unit unit;
-
-    [SerializeField] private GameObject selectIndication;
-
-    private SpriteRenderer bodyRenderer;
-    private SpriteRenderer shadowRenderer;
-    private SpriteRenderer ringRenderer;
+    private Transform modelRoot;
+    private GameObject selectionRing;
+    private GameObject groundShadow;
+    private UnitAnimationDriver animationDriver;
     private HealthPipView healthPips;
+    private CapsuleCollider bodyCollider;
+    private Transform muzzle;
 
     public void Initialise(GridCoordinateSystem gridCoordinateSystem)
     {
         this.gridCoordinateSystem = gridCoordinateSystem;
-        bodyRenderer = GetComponent<SpriteRenderer>();
-
-        if (selectIndication != null)
-        {
-            selectIndication.SetActive(false);
-        }
-
-        EnsureMarkers();
+        EnsurePresentation();
         SetSelection(false);
         SetVisible(false);
+    }
+
+    public void AttachModel(GameObject model, UnitAnimationDriver.Clips clips)
+    {
+        EnsurePresentation();
+        if (modelRoot.childCount > 0)
+        {
+            for (int i = modelRoot.childCount - 1; i >= 0; i--)
+            {
+                Destroy(modelRoot.GetChild(i).gameObject);
+            }
+        }
+
+        model.transform.SetParent(modelRoot, false);
+        model.transform.localPosition = Vector3.zero;
+        model.transform.localRotation = Quaternion.identity;
+        StripImportJunk(model);
+        SnapFeet(model);
+        AttachWeapon(model);
+        EnsureCollider();
+
+        Animator animator = model.GetComponent<Animator>();
+        if (animator == null)
+        {
+            animator = model.GetComponentInChildren<Animator>();
+        }
+
+        if (animator == null)
+        {
+            animator = model.AddComponent<Animator>();
+        }
+
+        animator.applyRootMotion = false;
+        animationDriver = model.GetComponent<UnitAnimationDriver>();
+        if (animationDriver == null)
+        {
+            animationDriver = model.AddComponent<UnitAnimationDriver>();
+        }
+
+        animationDriver.Configure(animator, clips);
     }
 
     public void SetPosition(Vector3Int pos)
@@ -46,78 +76,76 @@ public class UnitView : MonoBehaviour, ISelectable
             healthPips = gameObject.AddComponent<HealthPipView>();
         }
 
-        healthPips.Bind(unit, bodyRenderer);
+        healthPips.Bind(unit, 1.9f);
         SetHunkered(unit != null && unit.IsHunkered);
     }
 
     public IEnumerator MoveTo(Vector3 targetPos, float speed = 5f)
     {
+        bool hasFacing = TryFacingTo(targetPos, out Quaternion facing);
         float step = Mathf.Max(0.4f, speed);
         while ((transform.position - targetPos).sqrMagnitude > 0.0001f)
         {
+            if (hasFacing)
+            {
+                modelRoot.rotation = Quaternion.Slerp(modelRoot.rotation, facing, 1f - Mathf.Exp(-14f * Time.deltaTime));
+            }
+
             transform.position = Vector3.MoveTowards(transform.position, targetPos, step * Time.deltaTime);
             yield return null;
         }
 
         transform.position = targetPos;
+        if (hasFacing)
+        {
+            modelRoot.rotation = facing;
+        }
+    }
+
+    public void SetMoving(bool moving)
+    {
+        animationDriver?.SetMoving(moving);
+    }
+
+    private Coroutine slideRoutine;
+
+    public void SlideTo(Vector3Int gridPos)
+    {
+        if (slideRoutine != null)
+        {
+            StopCoroutine(slideRoutine);
+        }
+
+        slideRoutine = StartCoroutine(SlideRoutine(gridCoordinateSystem.GridToWorld(gridPos)));
     }
 
     public void PlayFallAndDestroy()
     {
         StopAllCoroutines();
+        animationDriver?.PlayDeath();
         StartCoroutine(FallAndDestroy());
     }
 
-    private IEnumerator FallAndDestroy()
+    // Damage presentation (shoot windup + tracer, grenade arc) lands roughly
+    // this long after the simulation resolves. Keep death reactions in sync.
+    private const float ImpactDelaySeconds = 0.4f;
+
+    public void PlayDeathAndDestroy()
     {
-        Vector3 start = transform.position;
-        Vector3 end = start + new Vector3(0f, -1.4f, 0f);
-        const float duration = 0.4f;
-        float elapsed = 0f;
-        Color bodyColor = bodyRenderer != null ? bodyRenderer.color : Color.white;
-        Color shadowColor = shadowRenderer != null ? shadowRenderer.color : Color.black;
-
-        while (elapsed < duration)
-        {
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            transform.position = Vector3.Lerp(start, end, t * t);
-            float alpha = 1f - t;
-            if (bodyRenderer != null)
-            {
-                Color color = bodyColor;
-                color.a = alpha;
-                bodyRenderer.color = color;
-            }
-
-            if (shadowRenderer != null)
-            {
-                Color color = shadowColor;
-                color.a = shadowColor.a * alpha;
-                shadowRenderer.color = color;
-            }
-
-            if (ringRenderer != null)
-            {
-                ringRenderer.enabled = false;
-            }
-
-            yield return null;
-        }
-
-        Destroy(gameObject);
+        StopAllCoroutines();
+        StartCoroutine(DeathAndDestroy());
     }
 
     public void SetHunkered(bool value)
     {
-        transform.localScale = value ? new Vector3(1f, 0.82f, 1f) : Vector3.one;
+        animationDriver?.SetHunkered(value);
     }
 
     public void SetSelection(bool value)
     {
-        if (ringRenderer != null)
+        if (selectionRing != null)
         {
-            ringRenderer.enabled = value;
+            selectionRing.SetActive(value);
         }
     }
 
@@ -126,105 +154,277 @@ public class UnitView : MonoBehaviour, ISelectable
         gameObject.SetActive(value);
     }
 
+    public void FaceWorld(Vector3 worldPos)
+    {
+        if (TryFacingTo(worldPos, out Quaternion facing))
+        {
+            modelRoot.rotation = facing;
+        }
+    }
+
+    private bool TryFacingTo(Vector3 worldPos, out Quaternion facing)
+    {
+        Vector3 delta = worldPos - transform.position;
+        delta.y = 0f;
+        if (delta.sqrMagnitude < 0.0001f)
+        {
+            facing = Quaternion.identity;
+            return false;
+        }
+
+        facing = Quaternion.LookRotation(delta.normalized, Vector3.up);
+        return true;
+    }
+
+    public void FaceGrid(Vector3Int gridPos)
+    {
+        FaceWorld(gridCoordinateSystem.GridToWorld(gridPos));
+    }
+
+    public void PlayShoot()
+    {
+        animationDriver?.PlayShoot();
+    }
+
+    public void PlayHit()
+    {
+        animationDriver?.PlayHit();
+    }
+
+    public void PlayKick()
+    {
+        animationDriver?.PlayKick();
+    }
+
+    public void PlayThrow()
+    {
+        animationDriver?.PlayThrow();
+    }
+
+    public Vector3 GetMuzzleWorld()
+    {
+        if (muzzle != null)
+        {
+            return muzzle.position;
+        }
+
+        return transform.position + Vector3.up * 1.35f + modelRoot.forward * 0.45f;
+    }
+
     public Unit GetUnit()
     {
         return unit;
     }
 
+    private IEnumerator SlideRoutine(Vector3 targetPos)
+    {
+        FaceWorld(targetPos);
+        animationDriver?.PlayHit();
+        float duration = 0.18f;
+        float elapsed = 0f;
+        Vector3 start = transform.position;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            transform.position = Vector3.Lerp(start, targetPos, Mathf.Clamp01(elapsed / duration));
+            yield return null;
+        }
+
+        transform.position = targetPos;
+        slideRoutine = null;
+    }
+
+    private IEnumerator FallAndDestroy()
+    {
+        Vector3 start = transform.position;
+        Vector3 end = start + Vector3.down * 2.2f;
+        const float duration = 0.55f;
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            transform.position = Vector3.Lerp(start, end, t * t);
+            yield return null;
+        }
+
+        Destroy(gameObject);
+    }
+
+    private IEnumerator DeathAndDestroy()
+    {
+        yield return new WaitForSeconds(ImpactDelaySeconds);
+        animationDriver?.PlayDeath();
+        yield return new WaitForSeconds(1.15f);
+        Destroy(gameObject);
+    }
+
     private void ApplyTeamTint()
     {
-        if (shadowRenderer == null || unit == null)
+        if (groundShadow == null || unit == null)
         {
             return;
         }
 
-        shadowRenderer.color = unit.Team == Team.Player
-            ? new Color(0.35f, 0.72f, 0.95f, 0.45f)
-            : new Color(0.85f, 0.2f, 0.18f, 0.45f);
-
-        if (ringRenderer != null)
+        MeshRenderer shadowRenderer = groundShadow.GetComponent<MeshRenderer>();
+        Color shadow = unit.Team == Team.Player
+            ? new Color(0.35f, 0.72f, 0.95f, 0.4f)
+            : new Color(0.85f, 0.2f, 0.18f, 0.4f);
+        shadowRenderer.material.color = shadow;
+        if (shadowRenderer.material.HasProperty("_BaseColor"))
         {
-            ringRenderer.color = unit.Team == Team.Player
-                ? new Color(0.95f, 0.82f, 0.28f, 0.95f)
-                : new Color(1f, 0.45f, 0.2f, 0.95f);
+            shadowRenderer.material.SetColor("_BaseColor", shadow);
+        }
+
+        MeshRenderer ringRenderer = selectionRing.GetComponent<MeshRenderer>();
+        Color ring = unit.Team == Team.Player
+            ? new Color(0.95f, 0.82f, 0.28f, 0.95f)
+            : new Color(1f, 0.45f, 0.2f, 0.95f);
+        ringRenderer.material.color = ring;
+        if (ringRenderer.material.HasProperty("_BaseColor"))
+        {
+            ringRenderer.material.SetColor("_BaseColor", ring);
         }
     }
 
-    private void EnsureMarkers()
+    private void EnsurePresentation()
     {
-        if (shadowRenderer != null)
+        if (modelRoot != null)
         {
             return;
         }
 
-        shadowSprite ??= CreateEllipseSprite(128, 64, new Color(0f, 0f, 0f, 0.45f), Color.clear, 0);
-        ringSprite ??= CreateEllipseSprite(128, 64, new Color(0f, 0f, 0f, 0f), Color.white, 5);
+        GameObject model = new GameObject("Model");
+        model.transform.SetParent(transform, false);
+        modelRoot = model.transform;
 
-        int sortingLayer = bodyRenderer != null ? bodyRenderer.sortingLayerID : 0;
-        int sortingOrder = bodyRenderer != null ? bodyRenderer.sortingOrder : 0;
+        groundShadow = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        groundShadow.name = "GroundShadow";
+        Object.Destroy(groundShadow.GetComponent<Collider>());
+        groundShadow.transform.SetParent(transform, false);
+        groundShadow.transform.localPosition = new Vector3(0f, 0.02f, 0f);
+        groundShadow.transform.localScale = new Vector3(0.9f, 0.02f, 0.9f);
+        MeshRenderer shadowRenderer = groundShadow.GetComponent<MeshRenderer>();
+        shadowRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        shadowRenderer.material = PresentationMaterials.CreateUnlit(new Color(0f, 0f, 0f, 0.4f), true);
 
-        shadowRenderer = CreateMarker("GroundShadow", shadowSprite, sortingLayer, sortingOrder - 2);
-        ringRenderer = CreateMarker("SelectionRing", ringSprite, sortingLayer, sortingOrder - 1);
-        ringRenderer.enabled = false;
+        selectionRing = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        selectionRing.name = "SelectionRing";
+        Object.Destroy(selectionRing.GetComponent<Collider>());
+        selectionRing.transform.SetParent(transform, false);
+        selectionRing.transform.localPosition = new Vector3(0f, 0.03f, 0f);
+        selectionRing.transform.localScale = new Vector3(1.15f, 0.015f, 1.15f);
+        MeshRenderer ringRenderer = selectionRing.GetComponent<MeshRenderer>();
+        ringRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        ringRenderer.material = PresentationMaterials.CreateUnlit(Color.white, true);
+        selectionRing.SetActive(false);
+
+        EnsureCollider();
     }
 
-    private SpriteRenderer CreateMarker(string markerName, Sprite sprite, int sortingLayer, int sortingOrder)
+    private void EnsureCollider()
     {
-        GameObject marker = new GameObject(markerName);
-        marker.transform.SetParent(transform, false);
-        marker.transform.localPosition = Vector3.zero;
-        marker.transform.localScale = new Vector3(1.05f, 0.55f, 1f);
+        bodyCollider = GetComponent<CapsuleCollider>();
+        if (bodyCollider == null)
+        {
+            bodyCollider = gameObject.AddComponent<CapsuleCollider>();
+        }
 
-        SpriteRenderer renderer = marker.AddComponent<SpriteRenderer>();
-        renderer.sprite = sprite;
-        renderer.sortingLayerID = sortingLayer;
-        renderer.sortingOrder = sortingOrder;
-        return renderer;
+        bodyCollider.center = new Vector3(0f, 0.9f, 0f);
+        bodyCollider.radius = 0.35f;
+        bodyCollider.height = 1.8f;
+        bodyCollider.direction = 1;
     }
 
-    private static Sprite CreateEllipseSprite(int width, int height, Color fill, Color outline, int outlineWidth)
+    private static void StripImportJunk(GameObject model)
     {
-        Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+        Camera[] cameras = model.GetComponentsInChildren<Camera>(true);
+        for (int i = 0; i < cameras.Length; i++)
         {
-            filterMode = FilterMode.Bilinear,
-            wrapMode = TextureWrapMode.Clamp
-        };
+            Object.Destroy(cameras[i].gameObject);
+        }
 
-        float cx = (width - 1) * 0.5f;
-        float cy = (height - 1) * 0.5f;
-        float rx = cx - 1f;
-        float ry = cy - 1f;
-
-        for (int y = 0; y < height; y++)
+        Light[] lights = model.GetComponentsInChildren<Light>(true);
+        for (int i = 0; i < lights.Length; i++)
         {
-            for (int x = 0; x < width; x++)
+            Object.Destroy(lights[i]);
+        }
+    }
+
+    private static void SnapFeet(GameObject model)
+    {
+        Renderer[] renderers = model.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0)
+        {
+            return;
+        }
+
+        Bounds bounds = renderers[0].bounds;
+        for (int i = 1; i < renderers.Length; i++)
+        {
+            bounds.Encapsulate(renderers[i].bounds);
+        }
+
+        float height = bounds.size.y;
+        if (height > 0.01f)
+        {
+            float scale = 1.7f / height;
+            model.transform.localScale *= scale;
+            bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
             {
-                float nx = (x - cx) / rx;
-                float ny = (y - cy) / ry;
-                float d = nx * nx + ny * ny;
-
-                if (d > 1f)
-                {
-                    texture.SetPixel(x, y, Color.clear);
-                    continue;
-                }
-
-                float edge = 1f - Mathf.Sqrt(d);
-                float outlineNorm = outlineWidth / rx;
-                if (outlineWidth > 0 && edge <= outlineNorm)
-                {
-                    Color color = outline;
-                    color.a *= Mathf.Clamp01(edge / outlineNorm * 3f);
-                    texture.SetPixel(x, y, color);
-                }
-                else
-                {
-                    texture.SetPixel(x, y, fill);
-                }
+                bounds.Encapsulate(renderers[i].bounds);
             }
         }
 
-        texture.Apply();
-        return Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 64f);
+        Vector3 feet = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+        Vector3 localFeet = model.transform.parent.InverseTransformPoint(feet);
+        model.transform.localPosition -= localFeet;
+    }
+
+    private void AttachWeapon(GameObject model)
+    {
+        Transform hand = FindBone(model.transform, "RightHand");
+        GameObject weapon = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        weapon.name = "RifleProp";
+        Object.Destroy(weapon.GetComponent<Collider>());
+        weapon.transform.SetParent(hand != null ? hand : model.transform, false);
+        if (hand != null)
+        {
+            weapon.transform.localPosition = new Vector3(0f, 0.04f, 0.18f);
+            weapon.transform.localRotation = Quaternion.Euler(0f, 90f, -90f);
+            weapon.transform.localScale = new Vector3(0.06f, 0.06f, 0.42f);
+        }
+        else
+        {
+            weapon.transform.localPosition = new Vector3(0.18f, 1.15f, 0.22f);
+            weapon.transform.localScale = new Vector3(0.08f, 0.08f, 0.5f);
+        }
+
+        MeshRenderer renderer = weapon.GetComponent<MeshRenderer>();
+        renderer.material = PresentationMaterials.CreateUnlit(new Color(0.12f, 0.12f, 0.14f, 1f));
+        muzzle = new GameObject("Muzzle").transform;
+        muzzle.SetParent(weapon.transform, false);
+        muzzle.localPosition = new Vector3(0f, 0f, 0.5f);
+    }
+
+    private static Transform FindBone(Transform root, string name)
+    {
+        if (root.name.Contains(name))
+        {
+            return root;
+        }
+
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform found = FindBone(root.GetChild(i), name);
+            if (found != null)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 }

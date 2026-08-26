@@ -1,53 +1,26 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
 public class AttackTargetVisualiser : MonoBehaviour
 {
-    private Tilemap reachTilemap;
-    private Tilemap targetTilemap;
-    private TileBase yellowBorderTile;
-    private TileBase redTile;
+    private GridTileOverlay reachOverlay;
+    private GridTileOverlay targetOverlay;
 
-    public void Initialise(PreviewVisualiser previewVisualiser)
+    public void Initialise(GridCoordinateSystem gridCoordinateSystem)
     {
-        reachTilemap = previewVisualiser.CreateOverlayTilemap("AttackReachTilemap", 1);
-        targetTilemap = previewVisualiser.CreateOverlayTilemap("AttackTargetTilemap", 2);
-        yellowBorderTile = previewVisualiser.CreateTileOutlineTile(new Color(1f, 0.88f, 0.1f, 1f));
-        redTile = previewVisualiser.CreateTintedTile(new Color(0.86f, 0.12f, 0.1f, 0.88f));
+        reachOverlay = new GridTileOverlay(transform, gridCoordinateSystem, 0.07f, true);
+        targetOverlay = new GridTileOverlay(transform, gridCoordinateSystem, 0.08f, false);
     }
 
     public void Show(IReadOnlyList<Vector3Int> reachTiles, IReadOnlyList<Vector3Int> targetTiles)
     {
-        Clear();
-
-        if (reachTilemap != null && yellowBorderTile != null && reachTiles != null)
-        {
-            foreach (Vector3Int tile in reachTiles)
-            {
-                reachTilemap.SetTile(tile, yellowBorderTile);
-            }
-        }
-
-        if (targetTilemap != null && redTile != null && targetTiles != null)
-        {
-            foreach (Vector3Int tile in targetTiles)
-            {
-                targetTilemap.SetTile(tile, redTile);
-            }
-        }
+        reachOverlay?.Show(reachTiles, new Color(1f, 0.88f, 0.1f, 0.95f));
+        targetOverlay?.Show(targetTiles, new Color(0.86f, 0.12f, 0.1f, 0.72f));
     }
 
     public void Clear()
     {
-        if (reachTilemap != null)
-        {
-            reachTilemap.ClearAllTiles();
-        }
-
-        if (targetTilemap != null)
-        {
-            targetTilemap.ClearAllTiles();
-        }
+        reachOverlay?.Clear();
+        targetOverlay?.Clear();
     }
 }
