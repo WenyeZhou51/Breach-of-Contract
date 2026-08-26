@@ -4,28 +4,59 @@ public static class WorldPresentationFactory
 {
     private const float FloorThickness = 0.05f;
 
-    public static GameObject CreateFloor(Transform parent, Vector3Int gridPos, GridCoordinateSystem grid, FloorDefinition floor)
+    /// <summary>Block depth as a fraction of the cell size. Presentation only; gameplay stays flat.</summary>
+    private const float TileDepthRatio = 0.32f;
+
+    public static float TileDepth(GridCoordinateSystem grid)
+    {
+        return grid.CellSize * TileDepthRatio;
+    }
+
+    /// <summary>
+    /// Builds one floor tile as a shallow block so the map reads as stacked cubes
+    /// from the side. The top face stays at the old floor height, the block hangs
+    /// below it, and only the sides listed in <paramref name="exposedSides"/> (the
+    /// PresentationMaterials.TileSide* bits) are generated.
+    /// </summary>
+    public static GameObject CreateFloor(
+        Transform parent,
+        Vector3Int gridPos,
+        GridCoordinateSystem grid,
+        FloorDefinition floor,
+        int exposedSides)
     {
         bool water = floor != null && floor.movementCost > 1;
         bool checker = ((gridPos.x + gridPos.y) & 1) == 0;
-        Color tint = water
-            ? (checker ? new Color(0.70f, 0.84f, 0.96f, 1f) : new Color(0.62f, 0.78f, 0.92f, 1f))
-            : (checker ? Color.white : new Color(0.94f, 0.94f, 0.94f, 1f));
+        Color topTint = water
+            ? (checker ? new Color(0.52f, 0.80f, 0.86f, 1f) : new Color(0.44f, 0.72f, 0.80f, 1f))
+            : (checker ? new Color(0.97f, 0.95f, 0.90f, 1f) : new Color(0.88f, 0.86f, 0.84f, 1f));
+
+        // Sides sit in shadow and read warmer, which separates them from the tops.
+        Color sideTint = water
+            ? new Color(0.34f, 0.56f, 0.66f, 1f)
+            : (checker ? new Color(0.82f, 0.76f, 0.70f, 1f) : new Color(0.74f, 0.69f, 0.65f, 1f));
 
         GameObject tile = new GameObject(water ? "WaterTile" : "FloorTile");
         tile.transform.SetParent(parent, false);
         tile.transform.position = grid.GridToWorld(gridPos) + Vector3.up * (FloorThickness * 0.5f);
-        tile.transform.localScale = new Vector3(grid.CellSize, 1f, grid.CellSize);
+        tile.transform.localScale = new Vector3(grid.CellSize, TileDepth(grid), grid.CellSize);
 
         MeshFilter filter = tile.AddComponent<MeshFilter>();
-        filter.sharedMesh = PresentationMaterials.WorldQuad();
+        filter.sharedMesh = PresentationMaterials.TileBlock(exposedSides);
         MeshRenderer renderer = tile.AddComponent<MeshRenderer>();
+        // The slab is flat, so it never needs to cast, but unit and wall shadows
+        // landing on it are what make the cel bands read.
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        renderer.receiveShadows = false;
-        renderer.sharedMaterial = PresentationMaterials.SharedFloor();
+        renderer.receiveShadows = true;
+        renderer.sharedMaterials = new[]
+        {
+            PresentationMaterials.SharedFloor(),
+            PresentationMaterials.SharedFloorSide()
+        };
 
         MaterialPropertyBlock block = new MaterialPropertyBlock();
-        PresentationMaterials.ApplyBlock(renderer, block, tint, PresentationMaterials.TileTexture());
+        PresentationMaterials.ApplyBlock(renderer, block, 0, topTint, PresentationMaterials.TileTexture());
+        PresentationMaterials.ApplyBlock(renderer, block, 1, sideTint, PresentationMaterials.TileSideTexture());
         return tile;
     }
 
@@ -49,11 +80,14 @@ public static class WorldPresentationFactory
 
     public static GameObject CreateFog(Transform parent, Vector3Int gridPos, GridCoordinateSystem grid, bool explored)
     {
+        // The volume has to reach below the floor now that tiles are blocks,
+        // otherwise fogged cube sides stay visible at the edge of the map.
+        float depth = TileDepth(grid);
         GameObject tile = GameObject.CreatePrimitive(PrimitiveType.Cube);
         tile.name = explored ? "ExploredFog" : "HiddenFog";
         tile.transform.SetParent(parent, false);
-        tile.transform.position = grid.GridToWorld(gridPos) + Vector3.up * 0.9f;
-        tile.transform.localScale = new Vector3(grid.CellSize * 1.02f, 1.9f, grid.CellSize * 1.02f);
+        tile.transform.position = grid.GridToWorld(gridPos) + Vector3.up * (0.9f - depth * 0.5f);
+        tile.transform.localScale = new Vector3(grid.CellSize * 1.02f, 1.9f + depth, grid.CellSize * 1.02f);
         Object.Destroy(tile.GetComponent<Collider>());
         Color color = explored
             ? new Color(0.05f, 0.06f, 0.08f, 0.28f)
@@ -115,6 +149,6 @@ public static class WorldPresentationFactory
     private static void ApplyColor(GameObject instance, Color color)
     {
         MeshRenderer renderer = instance.GetComponent<MeshRenderer>();
-        renderer.material = PresentationMaterials.CreateUnlit(color);
+        renderer.material = PresentationMaterials.CreateStylised(color);
     }
 }

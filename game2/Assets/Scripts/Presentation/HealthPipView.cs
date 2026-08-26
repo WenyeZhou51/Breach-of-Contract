@@ -13,13 +13,23 @@ public class HealthPipView : MonoBehaviour
     private Color filledColor;
     private Coroutine loseRoutine;
     private float height = 1.9f;
+    private float impactDelaySeconds = 0.4f;
 
-    public void Bind(Unit boundUnit, float pipHeight)
+    public void Hide()
+    {
+        if (pipRoot != null)
+        {
+            pipRoot.gameObject.SetActive(false);
+        }
+    }
+
+    public void Bind(Unit boundUnit, float pipHeight, float impactDelaySeconds = 0.4f)
     {
         Unbind();
 
         unit = boundUnit;
         height = pipHeight;
+        this.impactDelaySeconds = impactDelaySeconds;
         if (unit == null)
         {
             return;
@@ -36,7 +46,7 @@ public class HealthPipView : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (pipRoot == null)
+        if (pipRoot == null || !pipRoot.gameObject.activeSelf)
         {
             return;
         }
@@ -81,13 +91,13 @@ public class HealthPipView : MonoBehaviour
         loseRoutine = StartCoroutine(PlayLoss(previous, current));
     }
 
-    // Matches the shot/blast presentation delay so pips react on impact,
-    // not the instant the simulation applies damage.
-    private const float ImpactDelaySeconds = 0.4f;
-
     private IEnumerator PlayLoss(int previous, int current)
     {
-        yield return new WaitForSeconds(ImpactDelaySeconds);
+        UnitView view = GetComponent<UnitView>();
+        float delay = view != null && view.AnimationSettings != null
+            ? view.AnimationSettings.impactFeedbackDelaySeconds
+            : impactDelaySeconds;
+        yield return new WaitForSeconds(delay);
 
         int from = Mathf.Clamp(previous, 0, pips.Count);
         int to = Mathf.Clamp(current, 0, pips.Count);

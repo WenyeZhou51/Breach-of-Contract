@@ -42,7 +42,7 @@ public class CameraManager : MonoBehaviour
         cam.nearClipPlane = 0.1f;
         cam.farClipPlane = 200f;
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color(0.07f, 0.08f, 0.1f, 1f);
+        cam.backgroundColor = new Color(0.042f, 0.048f, 0.082f, 1f);
         lookTarget = Flatten(transform.position);
         yawTarget = yaw;
         ApplyRig();
@@ -172,10 +172,12 @@ public class CameraManager : MonoBehaviour
 
     private static void ConfigureSun(Light light)
     {
+        // Warm key from a shallow angle so the cel band split lands across the
+        // side faces of the tile blocks rather than straight down onto the tops.
         light.type = LightType.Directional;
         light.shadows = LightShadows.Soft;
-        light.color = new Color(1f, 0.96f, 0.9f, 1f);
-        light.intensity = 1.15f;
-        light.transform.rotation = Quaternion.Euler(40f, -30f, 0f);
+        light.color = new Color(1f, 0.94f, 0.84f, 1f);
+        light.intensity = 1.1f;
+        light.transform.rotation = Quaternion.Euler(38f, -35f, 0f);
     }
 }

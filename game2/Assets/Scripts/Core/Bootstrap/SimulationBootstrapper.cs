@@ -161,7 +161,10 @@ public class SimulationBootstrapper : MonoBehaviour
         unitDataGenerator = new UnitDataGenerator(levelUpRewardGenerator);
         unitProgressionSystem = new UnitProgressionSystem(progressionDefinition, runProgressionRegistry, levelUpRewardGenerator);
         objectiveSystem = new ObjectiveSystem(unitRegistry);
-        unitViewFactory = new UnitViewFactory(gridCoordinateSystem);
+        unitViewFactory = new UnitViewFactory(
+            gridCoordinateSystem,
+            visualiser.PlayerAnimation,
+            visualiser.EnemyAnimation);
         losSystem = new LOSSystem(gridRegistry, bresenhamLineTracer);
         visionSystem = new VisionSystem(gridRegistry, losSystem, gridGeometry, visionRegistry, unitRegistry, memoryRegistry);
         actionEconomySystem = new ActionEconomySystem(turnSystem);
@@ -337,7 +340,11 @@ public class SimulationBootstrapper : MonoBehaviour
             menuManager,
             gameStateManager,
             enemyIntentionPresenter);
-        movementVisualiser.Initialise(gridCoordinateSystem, unitViewRegistry);
+        movementVisualiser.Initialise(
+            gridCoordinateSystem,
+            unitViewRegistry,
+            visualiser.PlayerAnimation,
+            visualiser.EnemyAnimation);
         visualiser.Initialise(
             gridRegistry,
             visionRegistry,

@@ -16,11 +16,8 @@ public class UnitAnimationDriver : MonoBehaviour
         public AnimationClip Throw;
     }
 
-    private const float LocomotionFade = 0.14f;
-    private const float ActionFade = 0.08f;
-    private const float MinActionSeconds = 0.4f;
-
     private Animator animator;
+    private UnitAnimationSettings settings;
     private Transform hipBone;
     private Transform pivot;
     private Vector3 restLocalPosition;
@@ -31,7 +28,7 @@ public class UnitAnimationDriver : MonoBehaviour
     private readonly AnimationClipPlayable[] slots = new AnimationClipPlayable[2];
     private int activeSlot;
     private float fade = 1f;
-    private float fadeDuration = LocomotionFade;
+    private float fadeDuration = 0.14f;
     private bool graphReady;
 
     private bool moving;
@@ -43,10 +40,11 @@ public class UnitAnimationDriver : MonoBehaviour
     private bool currentLoops;
     private double currentClipLength;
 
-    public void Configure(Animator animator, Clips clips)
+    public void Configure(Animator animator, Clips clips, UnitAnimationSettings settings)
     {
         this.animator = animator;
         this.clips = clips;
+        this.settings = settings;
         if (this.animator != null)
         {
             this.animator.applyRootMotion = false;
@@ -130,7 +128,7 @@ public class UnitAnimationDriver : MonoBehaviour
         dead = true;
         actionPlaying = false;
         holdPose = false;
-        Play(clips.Death != null ? clips.Death : clips.Hit, false, ActionFade);
+        Play(clips.Death != null ? clips.Death : clips.Hit, false, ActionFadeSeconds);
     }
 
     private void RefreshLocomotion()
@@ -142,18 +140,18 @@ public class UnitAnimationDriver : MonoBehaviour
 
         if (moving)
         {
-            Play(clips.Walk != null ? clips.Walk : clips.Idle, true, LocomotionFade);
+            Play(clips.Walk != null ? clips.Walk : clips.Idle, true, LocomotionFadeSeconds);
             return;
         }
 
         if (hunkered && clips.Hunker != null)
         {
-            Play(clips.Hunker, false, LocomotionFade);
+            Play(clips.Hunker, false, LocomotionFadeSeconds);
             actionPlaying = true;
             return;
         }
 
-        Play(clips.Idle, true, LocomotionFade);
+        Play(clips.Idle, true, LocomotionFadeSeconds);
     }
 
     private void PlayAction(AnimationClip clip)
@@ -165,7 +163,7 @@ public class UnitAnimationDriver : MonoBehaviour
 
         holdPose = false;
         actionPlaying = true;
-        Play(clip, false, ActionFade);
+        Play(clip, false, ActionFadeSeconds);
     }
 
     private void Play(AnimationClip clip, bool loop, float crossFade)
@@ -187,7 +185,7 @@ public class UnitAnimationDriver : MonoBehaviour
         AnimationClipPlayable playable = AnimationClipPlayable.Create(graph, clip);
         playable.SetApplyFootIK(false);
         playable.SetTime(0.0);
-        playable.SetSpeed(PlaybackSpeed(clip, loop));
+        playable.SetSpeed(PlaybackSpeed(clip, loop, holdPose: false));
         currentClipLength = clip.length > 0.001f ? clip.length : 1.0 / 30.0;
         if (loop)
         {
@@ -230,17 +228,83 @@ public class UnitAnimationDriver : MonoBehaviour
         }
     }
 
-    private static float PlaybackSpeed(AnimationClip clip, bool loop)
+    private float LocomotionFadeSeconds =>
+        settings != null ? Mathf.Max(0.04f, settings.locomotionFadeSeconds) : 0.14f;
+
+    private float ActionFadeSeconds =>
+        settings != null ? Mathf.Max(0.04f, settings.actionFadeSeconds) : 0.08f;
+
+    private float MinActionSeconds =>
+        settings != null ? Mathf.Max(0.1f, settings.minActionSeconds) : 0.4f;
+
+    private float PlaybackSpeed(AnimationClip clip, bool loop, bool holdPose)
     {
-        if (loop || clip == null)
+        if (holdPose || clip == null)
+        {
+            return 0f;
+        }
+
+        float speed = SpeedFor(clip);
+        if (loop)
+        {
+            return speed;
+        }
+
+        float length = clip.length;
+        float minSeconds = MinActionSeconds;
+        if (length > 0.001f && length < minSeconds)
+        {
+            return (length / minSeconds) * speed;
+        }
+
+        return speed;
+    }
+
+    private float SpeedFor(AnimationClip clip)
+    {
+        if (settings == null || clip == null)
         {
             return 1f;
         }
 
-        float length = clip.length;
-        if (length > 0.001f && length < MinActionSeconds)
+        if (clip == clips.Walk)
         {
-            return length / MinActionSeconds;
+            return settings.walkPlaybackSpeed;
+        }
+
+        if (clip == clips.Idle)
+        {
+            return settings.idlePlaybackSpeed;
+        }
+
+        if (clip == clips.Hit)
+        {
+            return settings.hitPlaybackSpeed;
+        }
+
+        if (clip == clips.Shoot)
+        {
+            return settings.shootPlaybackSpeed;
+        }
+
+        if (clip == clips.Death)
+        {
+            return settings.deathPlaybackSpeed;
+        }
+
+        if (clip == clips.Kick)
+        {
+            return settings.kickPlaybackSpeed;
+        }
+
+        if (clip == clips.Throw)
+        {
+            return settings.throwPlaybackSpeed;
+        }
+
+        if (clip == clips.Hunker)
+        {
+            return settings.hunkerPlaybackSpeed;
         }
 
         return 1f;
@@ -267,10 +331,21 @@ public class UnitAnimationDriver : MonoBehaviour
 
         if (slots[activeSlot].IsValid())
         {
+            ApplyLiveSpeed();
             AdvanceClipTime();
         }
 
         graph.Evaluate(Time.deltaTime);
+    }
+
+    private void ApplyLiveSpeed()
+    {
+        AnimationClipPlayable current = slots[activeSlot];
+        float desired = PlaybackSpeed(currentClip, currentLoops, holdPose);
+        if (!Mathf.Approximately((float)current.GetSpeed(), desired))
+        {
+            current.SetSpeed(desired);
+        }
     }
 
     private void AdvanceClipTime()

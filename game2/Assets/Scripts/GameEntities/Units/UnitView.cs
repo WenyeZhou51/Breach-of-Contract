@@ -9,9 +9,13 @@ public class UnitView : MonoBehaviour, ISelectable
     private GameObject selectionRing;
     private GameObject groundShadow;
     private UnitAnimationDriver animationDriver;
+    private UnitAnimationSettings animationSettings;
     private HealthPipView healthPips;
     private CapsuleCollider bodyCollider;
     private Transform muzzle;
+    private Coroutine hitDelayRoutine;
+
+    public UnitAnimationSettings AnimationSettings => animationSettings;
 
     public void Initialise(GridCoordinateSystem gridCoordinateSystem)
     {
@@ -21,8 +25,9 @@ public class UnitView : MonoBehaviour, ISelectable
         SetVisible(false);
     }
 
-    public void AttachModel(GameObject model, UnitAnimationDriver.Clips clips)
+    public void AttachModel(GameObject model, UnitAnimationDriver.Clips clips, UnitAnimationSettings animationSettings)
     {
+        this.animationSettings = animationSettings;
         EnsurePresentation();
         if (modelRoot.childCount > 0)
         {
@@ -58,7 +63,7 @@ public class UnitView : MonoBehaviour, ISelectable
             animationDriver = model.AddComponent<UnitAnimationDriver>();
         }
 
-        animationDriver.Configure(animator, clips);
+        animationDriver.Configure(animator, clips, animationSettings);
     }
 
     public void SetPosition(Vector3Int pos)
@@ -76,14 +81,13 @@ public class UnitView : MonoBehaviour, ISelectable
             healthPips = gameObject.AddComponent<HealthPipView>();
         }
 
-        healthPips.Bind(unit, 1.9f);
+        healthPips.Bind(unit, 3.23f, ImpactFeedbackDelay);
         SetHunkered(unit != null && unit.IsHunkered);
     }
 
     public IEnumerator MoveTo(Vector3 targetPos, float speed = 5f)
     {
         bool hasFacing = TryFacingTo(targetPos, out Quaternion facing);
-        float step = Mathf.Max(0.4f, speed);
         while ((transform.position - targetPos).sqrMagnitude > 0.0001f)
         {
             if (hasFacing)
@@ -91,6 +95,7 @@ public class UnitView : MonoBehaviour, ISelectable
                 modelRoot.rotation = Quaternion.Slerp(modelRoot.rotation, facing, 1f - Mathf.Exp(-14f * Time.deltaTime));
             }
 
+            float step = Mathf.Max(0.4f, animationSettings != null ? animationSettings.moveSpeed : speed);
             transform.position = Vector3.MoveTowards(transform.position, targetPos, step * Time.deltaTime);
             yield return null;
         }
@@ -119,16 +124,22 @@ public class UnitView : MonoBehaviour, ISelectable
         slideRoutine = StartCoroutine(SlideRoutine(gridCoordinateSystem.GridToWorld(gridPos)));
     }
 
-    public void PlayFallAndDestroy()
+    public void PlayFallAndDestroy(Vector3Int voidPos)
     {
         StopAllCoroutines();
-        animationDriver?.PlayDeath();
-        StartCoroutine(FallAndDestroy());
+        StartCoroutine(FallAndDestroy(voidPos));
     }
 
-    // Damage presentation (shoot windup + tracer, grenade arc) lands roughly
-    // this long after the simulation resolves. Keep death reactions in sync.
-    private const float ImpactDelaySeconds = 0.4f;
+    // Hit plays when the first round leaves the barrel (~shootWindupSeconds).
+    // Ragdoll starts after the burst so the death clip cannot eat the hit.
+    public float ImpactFeedbackDelay =>
+        animationSettings != null ? animationSettings.impactFeedbackDelaySeconds : 0.4f;
+
+    private float RagdollDelaySeconds =>
+        animationSettings != null ? animationSettings.ragdollDelaySeconds : 0.5f;
+
+    private float RagdollSeconds =>
+        animationSettings != null ? animationSettings.ragdollSeconds : 1f;
 
     public void PlayDeathAndDestroy()
     {
@@ -188,7 +199,27 @@ public class UnitView : MonoBehaviour, ISelectable
 
     public void PlayHit()
     {
+        if (hitDelayRoutine != null)
+        {
+            StopCoroutine(hitDelayRoutine);
+            hitDelayRoutine = null;
+        }
+
+        float delay = animationSettings != null ? animationSettings.hitDelaySeconds : 0f;
+        if (delay > 0f && isActiveAndEnabled)
+        {
+            hitDelayRoutine = StartCoroutine(PlayHitAfterDelay(delay));
+            return;
+        }
+
         animationDriver?.PlayHit();
+    }
+
+    private IEnumerator PlayHitAfterDelay(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        animationDriver?.PlayHit();
+        hitDelayRoutine = null;
     }
 
     public void PlayKick()
@@ -208,7 +239,7 @@ public class UnitView : MonoBehaviour, ISelectable
             return muzzle.position;
         }
 
-        return transform.position + Vector3.up * 1.35f + modelRoot.forward * 0.45f;
+        return transform.position + Vector3.up * 2.295f + modelRoot.forward * 0.765f;
     }
 
     public Unit GetUnit()
@@ -234,13 +265,25 @@ public class UnitView : MonoBehaviour, ISelectable
         slideRoutine = null;
     }
 
-    private IEnumerator FallAndDestroy()
+    private IEnumerator FallAndDestroy(Vector3Int voidPos)
     {
+        Vector3 voidWorld = gridCoordinateSystem.GridToWorld(voidPos);
+        Vector3 slideTarget = new Vector3(voidWorld.x, transform.position.y, voidWorld.z);
+        FaceWorld(slideTarget);
+        const float slideSpeed = 8f;
+        while ((transform.position - slideTarget).sqrMagnitude > 0.0001f)
+        {
+            transform.position = Vector3.MoveTowards(transform.position, slideTarget, slideSpeed * Time.deltaTime);
+            yield return null;
+        }
+
+        transform.position = slideTarget;
+        animationDriver?.PlayDeath();
+
         Vector3 start = transform.position;
-        Vector3 end = start + Vector3.down * 2.2f;
+        Vector3 end = start + Vector3.down * 3.5f;
         const float duration = 0.55f;
         float elapsed = 0f;
-
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
@@ -254,10 +297,179 @@ public class UnitView : MonoBehaviour, ISelectable
 
     private IEnumerator DeathAndDestroy()
     {
-        yield return new WaitForSeconds(ImpactDelaySeconds);
-        animationDriver?.PlayDeath();
-        yield return new WaitForSeconds(1.15f);
+        yield return new WaitForSeconds(RagdollDelaySeconds);
+        EnableRagdoll();
+        yield return new WaitForSeconds(RagdollSeconds);
         Destroy(gameObject);
+    }
+
+    private void EnableRagdoll()
+    {
+        if (animationDriver != null)
+        {
+            animationDriver.enabled = false;
+        }
+
+        Animator animator = GetComponentInChildren<Animator>();
+        if (animator != null)
+        {
+            animator.enabled = false;
+        }
+
+        if (bodyCollider != null)
+        {
+            bodyCollider.enabled = false;
+        }
+
+        if (selectionRing != null)
+        {
+            selectionRing.SetActive(false);
+        }
+
+        if (groundShadow != null)
+        {
+            groundShadow.SetActive(false);
+        }
+
+        healthPips?.Hide();
+        EnsureRagdollGround();
+
+        Transform hips = FindBone(modelRoot, "Hips");
+        if (hips == null)
+        {
+            hips = FindBone(modelRoot, "Hip");
+        }
+
+        if (hips == null && modelRoot.childCount > 0)
+        {
+            hips = modelRoot.GetChild(0);
+        }
+
+        if (hips == null)
+        {
+            return;
+        }
+
+        Rigidbody hipsBody = BuildRagdoll(hips, null);
+        if (hipsBody != null)
+        {
+            Vector3 shove = Vector3.up * 1.4f;
+            if (modelRoot != null)
+            {
+                shove += -modelRoot.forward * 2.2f;
+            }
+
+            hipsBody.AddForce(shove, ForceMode.VelocityChange);
+            hipsBody.AddTorque(Random.insideUnitSphere * 2.5f, ForceMode.VelocityChange);
+        }
+    }
+
+    private static GameObject ragdollGround;
+
+    private static Rigidbody BuildRagdoll(Transform bone, Rigidbody parentBody)
+    {
+        if (bone == null)
+        {
+            return parentBody;
+        }
+
+        if (ShouldSkipRagdollBone(bone))
+        {
+            Rigidbody inherited = parentBody;
+            for (int i = 0; i < bone.childCount; i++)
+            {
+                Rigidbody child = BuildRagdoll(bone.GetChild(i), inherited);
+                if (inherited == null && child != null)
+                {
+                    inherited = child;
+                }
+            }
+
+            return inherited;
+        }
+
+        Rigidbody body = bone.GetComponent<Rigidbody>();
+        if (body == null)
+        {
+            body = bone.gameObject.AddComponent<Rigidbody>();
+        }
+
+        body.mass = 2.2f;
+        body.linearDamping = 0.35f;
+        body.angularDamping = 0.6f;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+        body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+
+        if (bone.GetComponent<Collider>() == null)
+        {
+            SphereCollider sphere = bone.gameObject.AddComponent<SphereCollider>();
+            sphere.radius = RagdollRadius(bone);
+        }
+
+        if (parentBody != null && bone.GetComponent<CharacterJoint>() == null)
+        {
+            CharacterJoint joint = bone.gameObject.AddComponent<CharacterJoint>();
+            joint.connectedBody = parentBody;
+            joint.enableProjection = true;
+            joint.enableCollision = false;
+        }
+
+        for (int i = 0; i < bone.childCount; i++)
+        {
+            BuildRagdoll(bone.GetChild(i), body);
+        }
+
+        return body;
+    }
+
+    private static bool ShouldSkipRagdollBone(Transform bone)
+    {
+        if (bone.GetComponent<SkinnedMeshRenderer>() != null ||
+            bone.GetComponent<MeshRenderer>() != null)
+        {
+            return true;
+        }
+
+        string name = bone.name;
+        return name.IndexOf("Finger", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+               name.IndexOf("Thumb", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+               name.IndexOf("Toe", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+               name.IndexOf("Eye", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+               name.IndexOf("Jaw", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+               name.IndexOf("Hair", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+               name.IndexOf("Breast", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+               name.IndexOf("Twist", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+               name.IndexOf("Prop", System.StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
+    private static float RagdollRadius(Transform bone)
+    {
+        string name = bone.name;
+        if (name.IndexOf("Head", System.StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            return 0.14f;
+        }
+
+        if (name.IndexOf("Hips", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+            name.IndexOf("Spine", System.StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            return 0.16f;
+        }
+
+        return 0.09f;
+    }
+
+    private static void EnsureRagdollGround()
+    {
+        if (ragdollGround != null)
+        {
+            return;
+        }
+
+        ragdollGround = new GameObject("RagdollGround");
+        BoxCollider box = ragdollGround.AddComponent<BoxCollider>();
+        box.size = new Vector3(400f, 0.2f, 400f);
+        ragdollGround.transform.position = new Vector3(0f, -0.1f, 0f);
     }
 
     private void ApplyTeamTint()
@@ -268,9 +480,11 @@ public class UnitView : MonoBehaviour, ISelectable
         }
 
         MeshRenderer shadowRenderer = groundShadow.GetComponent<MeshRenderer>();
+        // Dark enough to read as a contact shadow. The old saturated pastels sat
+        // on top of the floor as watercolour blobs instead of grounding the unit.
         Color shadow = unit.Team == Team.Player
-            ? new Color(0.35f, 0.72f, 0.95f, 0.4f)
-            : new Color(0.85f, 0.2f, 0.18f, 0.4f);
+            ? new Color(0.1f, 0.16f, 0.26f, 0.55f)
+            : new Color(0.24f, 0.09f, 0.11f, 0.55f);
         shadowRenderer.material.color = shadow;
         if (shadowRenderer.material.HasProperty("_BaseColor"))
         {
@@ -299,28 +513,46 @@ public class UnitView : MonoBehaviour, ISelectable
         model.transform.SetParent(transform, false);
         modelRoot = model.transform;
 
-        groundShadow = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        groundShadow.name = "GroundShadow";
-        Object.Destroy(groundShadow.GetComponent<Collider>());
-        groundShadow.transform.SetParent(transform, false);
-        groundShadow.transform.localPosition = new Vector3(0f, 0.02f, 0f);
-        groundShadow.transform.localScale = new Vector3(0.9f, 0.02f, 0.9f);
-        MeshRenderer shadowRenderer = groundShadow.GetComponent<MeshRenderer>();
-        shadowRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        shadowRenderer.material = PresentationMaterials.CreateUnlit(new Color(0f, 0f, 0f, 0.4f), true);
+        // Flat textured quads rather than cylinder caps: the caps rendered as solid
+        // discs, which put a saturated painted blob under every unit.
+        groundShadow = CreateGroundDecal(
+            "GroundShadow",
+            0.02f,
+            1.25f,
+            PresentationMaterials.UnitShadowTexture());
 
-        selectionRing = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        selectionRing.name = "SelectionRing";
-        Object.Destroy(selectionRing.GetComponent<Collider>());
-        selectionRing.transform.SetParent(transform, false);
-        selectionRing.transform.localPosition = new Vector3(0f, 0.03f, 0f);
-        selectionRing.transform.localScale = new Vector3(1.15f, 0.015f, 1.15f);
-        MeshRenderer ringRenderer = selectionRing.GetComponent<MeshRenderer>();
-        ringRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        ringRenderer.material = PresentationMaterials.CreateUnlit(Color.white, true);
+        selectionRing = CreateGroundDecal(
+            "SelectionRing",
+            0.035f,
+            1.85f,
+            PresentationMaterials.UnitRingTexture());
         selectionRing.SetActive(false);
 
         EnsureCollider();
+    }
+
+    private GameObject CreateGroundDecal(string decalName, float height, float size, Texture2D texture)
+    {
+        GameObject decal = new GameObject(decalName);
+        decal.transform.SetParent(transform, false);
+        decal.transform.localPosition = new Vector3(0f, height, 0f);
+        decal.transform.localScale = new Vector3(size, 1f, size);
+
+        decal.AddComponent<MeshFilter>().sharedMesh = PresentationMaterials.WorldQuad();
+
+        MeshRenderer renderer = decal.AddComponent<MeshRenderer>();
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
+
+        Material material = PresentationMaterials.CreateUnlit(Color.white, true);
+        material.mainTexture = texture;
+        if (material.HasProperty("_BaseMap"))
+        {
+            material.SetTexture("_BaseMap", texture);
+        }
+
+        renderer.material = material;
+        return decal;
     }
 
     private void EnsureCollider()
@@ -331,9 +563,9 @@ public class UnitView : MonoBehaviour, ISelectable
             bodyCollider = gameObject.AddComponent<CapsuleCollider>();
         }
 
-        bodyCollider.center = new Vector3(0f, 0.9f, 0f);
-        bodyCollider.radius = 0.35f;
-        bodyCollider.height = 1.8f;
+        bodyCollider.center = new Vector3(0f, 1.53f, 0f);
+        bodyCollider.radius = 0.595f;
+        bodyCollider.height = 3.06f;
         bodyCollider.direction = 1;
     }
 
@@ -369,7 +601,7 @@ public class UnitView : MonoBehaviour, ISelectable
         float height = bounds.size.y;
         if (height > 0.01f)
         {
-            float scale = 1.7f / height;
+            float scale = 2.89f / height;
             model.transform.localScale *= scale;
             bounds = renderers[0].bounds;
             for (int i = 1; i < renderers.Length; i++)
@@ -403,7 +635,7 @@ public class UnitView : MonoBehaviour, ISelectable
         }
 
         MeshRenderer renderer = weapon.GetComponent<MeshRenderer>();
-        renderer.material = PresentationMaterials.CreateUnlit(new Color(0.12f, 0.12f, 0.14f, 1f));
+        renderer.material = PresentationMaterials.CreateStylised(new Color(0.16f, 0.16f, 0.2f, 1f));
         muzzle = new GameObject("Muzzle").transform;
         muzzle.SetParent(weapon.transform, false);
         muzzle.localPosition = new Vector3(0f, 0f, 0.5f);

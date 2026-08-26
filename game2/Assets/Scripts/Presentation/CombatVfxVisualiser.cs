@@ -13,9 +13,8 @@ public class CombatVfxVisualiser : MonoBehaviour
         this.gridCoordinateSystem = gridCoordinateSystem;
     }
 
-    // Time between the shoot clip starting and the muzzle flash / tracer leaving
-    // the barrel. Keep in sync with DamagePopupVisualiser.ImpactDelaySeconds.
-    private const float ShootWindupSeconds = 0.25f;
+    // Time between the shoot clip starting and the first round leaving the barrel.
+    private const float DefaultShootWindupSeconds = 0.25f;
     private const float TracerSpeed = 26f;
     private const int BurstRounds = 3;
     private const float BurstInterval = 0.08f;
@@ -38,10 +37,17 @@ public class CombatVfxVisualiser : MonoBehaviour
         {
             attacker.FaceWorld(destination);
             attacker.PlayShoot();
-            yield return new WaitForSeconds(ShootWindupSeconds);
+            float windup = attacker.AnimationSettings != null
+                ? attacker.AnimationSettings.shootWindupSeconds
+                : DefaultShootWindupSeconds;
+            yield return new WaitForSeconds(windup);
         }
 
-        float firstRoundFlight = 0f;
+        if (defenderView != null && !result.Immune)
+        {
+            defenderView.PlayHit();
+        }
+
         if (attacker != null)
         {
             for (int round = 0; round < BurstRounds; round++)
@@ -59,31 +65,11 @@ public class CombatVfxVisualiser : MonoBehaviour
                 PlayBurst(muzzleWorld, TracerColor, 4, 1.4f);
                 StartCoroutine(PlayTracer(muzzleWorld, shotTarget, TracerColor));
 
-                if (round == 0)
-                {
-                    firstRoundFlight = TracerFlightSeconds(muzzleWorld, shotTarget);
-                }
-
                 if (round < BurstRounds - 1)
                 {
                     yield return new WaitForSeconds(BurstInterval);
                 }
             }
-
-            // The loop above already consumed (BurstRounds - 1) intervals; wait
-            // out whatever remains of the first round's flight time so the hit
-            // reaction lines up with the first impact.
-            float alreadyWaited = (BurstRounds - 1) * BurstInterval;
-            float remaining = firstRoundFlight - alreadyWaited;
-            if (remaining > 0f)
-            {
-                yield return new WaitForSeconds(remaining);
-            }
-        }
-
-        if (defenderView != null && !result.Immune)
-        {
-            defenderView.PlayHit();
         }
     }
 

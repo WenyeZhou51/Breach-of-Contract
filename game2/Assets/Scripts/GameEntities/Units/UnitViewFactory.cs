@@ -3,10 +3,17 @@ using UnityEngine;
 public class UnitViewFactory
 {
     private readonly GridCoordinateSystem gridCoordinateSystem;
+    private readonly UnitAnimationSettings playerAnimation;
+    private readonly UnitAnimationSettings enemyAnimation;
 
-    public UnitViewFactory(GridCoordinateSystem gridCoordinateSystem)
+    public UnitViewFactory(
+        GridCoordinateSystem gridCoordinateSystem,
+        UnitAnimationSettings playerAnimation,
+        UnitAnimationSettings enemyAnimation)
     {
         this.gridCoordinateSystem = gridCoordinateSystem;
+        this.playerAnimation = playerAnimation;
+        this.enemyAnimation = enemyAnimation;
     }
 
     public UnitView CreateUnitView(UnitDefinition definition)
@@ -16,6 +23,7 @@ public class UnitViewFactory
         view.Initialise(gridCoordinateSystem);
 
         Team team = definition != null ? definition.Team : Team.Player;
+        UnitAnimationSettings animation = team == Team.Enemy ? enemyAnimation : playerAnimation;
         GameObject modelSource = UnitPresentationAssets.LoadModel(team);
         GameObject model;
         if (modelSource != null)
@@ -28,7 +36,14 @@ public class UnitViewFactory
             model = CreatePlaceholder(team);
         }
 
-        view.AttachModel(model, UnitPresentationAssets.LoadClips(team));
+        // Mixamo FBXs ship with their own imported materials, so move them onto the
+        // stylised surface before the view takes ownership of the model.
+        PresentationMaterials.StyliseRenderers(model);
+
+        UnitAnimationDriver.Clips clips = animation != null
+            ? animation.ResolveClips(UnitPresentationAssets.LoadClips(team))
+            : UnitPresentationAssets.LoadClips(team);
+        view.AttachModel(model, clips, animation);
         return view;
     }
 

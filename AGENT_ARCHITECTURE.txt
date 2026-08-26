@@ -256,12 +256,11 @@ Input
   and fades. DamageSystem.DamageApplied (fired before TakeDamage) drives
   DamagePopupVisualiser: rounded rect, jagged-circle damage icon, number.
   Visualisers/views never write health.
-  Impact timing: the simulation applies damage instantly, but presentation
-  delays the reaction (~0.4s ImpactDelaySeconds) so hit anims, popups, pips,
-  and death clips land with the tracer / grenade arc. CombatVfxVisualiser
-  sequences shoot windup -> muzzle flash -> tracer -> hit. Keep the delay
-  constants in CombatVfxVisualiser, DamagePopupVisualiser, HealthPipView,
-  and UnitView in sync. Do not delay the simulation itself.
+  Impact timing: the simulation applies damage instantly. CombatVfxVisualiser
+  sequences shoot windup -> first-round hit clip overlapping the burst ->
+  tracers. Popups, pips, hit delay, and ragdoll wait are inspector fields on
+  Visualiser (Player unit animation / Enemy unit animation). Retune there.
+  Do not delay the simulation itself.
 
 Selection / targeting
   Turn start auto-activates the current unit (border + movement range).
@@ -312,7 +311,7 @@ Attack
     -> DamageSystem.DamageApplied (presentation reads this before HP changes)
     -> IDamageable.TakeDamage
     -> HealthComponent.Died
-    -> UnitManager.KillUnit (death clip, then destroy view)
+    -> UnitManager.KillUnit (hit clip during the burst, then 1s ragdoll, destroy view)
     -> ObjectiveSystem.OnUnitDied
 
 Kick (The Boot equipment)
@@ -321,7 +320,7 @@ Kick (The Boot equipment)
     -> MovementSystem.CommitStep per travelled tile
     -> leftover knockback distance applied as HP via DamageSystem
     -> unpainted / off-map tiles are void: KnockbackSystem.OnUnitFellIntoVoid
-       -> UnitManager.HandleFallDeath (remove from grid, fall anim, die)
+       -> UnitManager.HandleFallDeath (slide to the void tile, fall straight down, destroy view)
     -> KnockbackSystem.OnUnitDisplaced -> UnitManager.HandleDisplacement
 
 Grenade (consumable)
@@ -378,13 +377,23 @@ Grid
   GridCoordinateSystem: flat XZ world <-> grid. Gameplay has no height.
   The isometric look is camera-only (orthographic, ~30 pitch / 45 yaw).
   Q/E rotate yaw 90 degrees; WASD pan is relative to current yaw.
-  End Turn is Space (E is camera rotate). Floor tiles are unlit white quads
-  with a thick black border; movement/attack overlays tint those cells.
+  End Turn is Space (E is camera rotate). Floor tiles are shallow blocks
+  (PresentationMaterials.TileBlock): the top face stays at the old floor
+  height and the block hangs ~0.32 * CellSize below it so the map reads as
+  cubes from the side. FloorVisualiser.ExposedSides only builds a side face
+  where the neighbouring cell is void, so interior tiles stay cheap and no
+  two faces are ever coplanar. Submesh 0 is the top (TileTexture), submesh 1
+  the sides (TileSideTexture); each is tinted through its own
+  MaterialPropertyBlock. Blocks are presentation only — gameplay is still
+  flat. Movement/attack overlays tint the cells above the tops.
   Knockback into a missing GridRegistry tile is a void fall, not leftover HP.
   Map authoring still paints 2D tiles in ChunkMapEditorWindow; runtime
   FloorVisualiser / ObstacleVisualiser spawn 3D placeholder meshes from
   FloorDefinition / ObstacleDefinition. Mixamo FBX under Assets/Anim/ is
-  presentation-only (UnitViewFactory + UnitAnimationDriver).
+  presentation-only (UnitViewFactory + UnitAnimationDriver). Clip overrides,
+  walk/hit/shoot playback speed, tile move speed, hit delay, and ragdoll
+  timing live on Visualiser as playerAnimation / enemyAnimation. Retune
+  there while playing; do not hardcode new presentation timings.
   ObstacleOcclusionVisualiser (XCOM-style) fades any wall (blocksVision
   obstacle, tracked by ObstacleVisualiser.Occluders) that sits inside a beam
   from a living player unit toward the orthographic camera down to ~32%
@@ -394,8 +403,69 @@ Grid
   GraphicsSettings m_AlwaysIncludedShaders: Breach/UnlitColor,
   Breach/TracerTrail (additive TrailRenderer streak used by the 3-round
   burst in CombatVfxVisualiser), Breach/IntentionArrow, Breach/DashedLine,
-  Breach/TargetMark, Breach/TileOutline. Movement range + hover path tint
-  blue; enemy intention is red/yellow.
+  Breach/TargetMark, Breach/TileOutline, Breach/ArcaneSurface,
+  Breach/ArcanePost. Movement range + hover path tint blue; enemy
+  intention is red/yellow.
+
+Art direction (Arcane comic look)
+  Two halves, and both must stay registered in m_AlwaysIncludedShaders.
+
+  Breach/ArcaneSurface is the stylised lit surface for solid world geometry:
+  floor blocks, obstacles, unit props, and the Mixamo unit models
+  (UnitViewFactory calls PresentationMaterials.StyliseRenderers to move the
+  imported FBX materials onto it). It quantises the main light into three
+  painted bands, breaks the terminator with world-space value noise so the
+  band edge reads as a brush stroke, tints shadows cool instead of crushing
+  them to black, and adds a fresnel rim that is strongest on the shadow side.
+  Before shading it opens up the albedo with a gamma curve and posterises it
+  into flat steps (_AlbedoGamma, _ColorSteps). That matters: the imported
+  character textures are photographic and sit in a narrow dark range, and
+  without the lift the cel bands, the grade and the print screens compound
+  into a flat silhouette with no interior value range for the ink pass to
+  find. Shadows also get an additive ambient fill (_AmbientColor) so the
+  shadow band has a floor rather than multiplying toward black.
+  PresentationMaterials.CreateStylised / CreateLit / SharedFloor /
+  SharedFloorSide all produce it; CreateUnlit stays on Breach/UnlitColor for
+  overlays, fog, ghosts, and the ring/shadow decals. Surface look tunables
+  (albedo lift/gamma, cel bands, shadow tint, rim) live on Visualiser as
+  arcaneSurface and are pushed onto every stylised material each frame.
+  Retune there, do not hardcode new constants in BreachArcaneSurface.shader.
+  The unit selection ring
+  and contact shadow are textured WorldQuad decals (UnitRingTexture,
+  UnitShadowTexture), not cylinder primitives — a cylinder cap renders as a
+  solid disc, which put a saturated painted blob under every unit.
+
+  ArcaneStyleRendererFeature (Presentation/Rendering/) is the global comic
+  pass, registered as a renderer feature inside
+  Assets/Settings/UniversalRenderer.asset. It requests the depth + normals
+  prepass, then runs Breach/ArcanePost: Roberts-cross edge detection over
+  depth, normals and luminance for the ink linework, Ben-Day halftone dots
+  and cross hatch in the shadows, and a warm/cool split-tone grade with an
+  optional vignette. It is injected at BeforeRenderingTransparents on
+  purpose, so gameplay overlays, intention arrows, tracers, pips and popups
+  draw on top unstyled and stay legible. Every tunable lives on the feature
+  in the inspector — retune there, do not hardcode new constants in the shader.
+  Note that the serialised values live in UniversalRenderer.asset, so changing
+  a C# default does nothing to the existing instance; edit both.
+
+  Three settings exist specifically to keep the image reading as print rather
+  than as film, and should not be raised casually:
+    - ink.hardness snaps each edge mask toward solid. A soft mask spreads
+      partial ink across every textured surface, which reads as a grey wash
+      over the whole model rather than as linework.
+    - halftone.cutoff / hatch.cutoff stop the print screens in the deepest
+      tones, the way a real plate goes solid. Without them every dark surface
+      keeps accumulating dots and hatching until it turns to mush.
+    - grade.grain is per-pixel static noise and defaults to zero. It is the
+      single strongest cue that makes the frame look like film stock.
+  For the same reason the baked tile textures use a smooth cell-noise wash
+  rather than per-texel hash noise, and are mipmapped and bilinear: point
+  sampled hash noise never resolves at gameplay zoom and aliases into grain.
+
+  Because the pass needs the prepass to be complete, every opaque shader must
+  have DepthOnly and DepthNormals passes. Breach/UnlitColor and
+  Breach/ArcaneSurface both do. A new opaque shader without them will punch a
+  hole in the normals buffer and get outlined as if it were background.
 
 Chunk lifetime
   ChunkManager.LoadIsolatedMap
@@ -510,6 +580,7 @@ do not grow it.
   Turns/                TurnSystem, TurnRegistry
   Input/                PlayerInputManager, generated GameInputActions
   Presentation/         Visualisers, camera, movement range, 3D overlays, VFX
+  Presentation/Rendering/ URP ScriptableRendererFeature / ScriptableRenderPass
   Presentation/Menus/   main/pause/roster menus
   Presentation/HUD/     CombatHUD, debug HUD
   Presentation/Selection/
@@ -660,7 +731,8 @@ These exist today. Fix them when you are already in the file. Do not copy them.
 - Unused / editor usings in runtime scripts (NUnit.Framework, UnityEditor,
   Unity.VisualScripting, Unity.GraphToolkit.Editor, TreeEditor, etc.).
 - Magic numbers (grid size 24, roster 7/3, starting spawn x=1, ability hotkeys).
-  Promote to serialized fields on the bootstrapper or a Definition.
+  Promote to serialized fields on the bootstrapper, Visualiser (presentation
+  timings / ArcaneSurface), UniversalRenderer (ArcanePost), or a Definition.
   - // temp comments and stub methods (PerkSystem.GenerateChoices,
   RewardManager.HandleLevelUp, random names).
   Replace with the real design; do not add a second temp path.
@@ -683,6 +755,11 @@ These exist today. Fix them when you are already in the file. Do not copy them.
 13. UNITY / PROJECT HYGIENE
 ================================================================================
 
+- Renderer features live in Assets/Settings/UniversalRenderer.asset. The
+  Universal Renderer runs the depth + normals prepass because
+  ArcaneStyleRendererFeature asks for it, even though the URP asset still has
+  Depth Texture / Opaque Texture switched off. Do not turn those on to "fix"
+  a pass; call ConfigureInput on the pass instead.
 - Engine: Unity 6000.4, URP 3D (Universal Renderer) for combat view, Input
   System, TextMesh Pro. Runtime world is 3D isometric; the chunk painter still
   uses 2D tiles as authored data. Keep the unused 2D renderer in the URP list

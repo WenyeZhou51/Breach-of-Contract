@@ -5,22 +5,39 @@ public class MovementVisualiser : MonoBehaviour
 {
     private GridCoordinateSystem grid;
     private UnitViewRegistry unitViewRegistry;
+    private UnitAnimationSettings playerAnimation;
+    private UnitAnimationSettings enemyAnimation;
 
-    public void Initialise(GridCoordinateSystem grid, UnitViewRegistry unitViewRegistry)
+    public void Initialise(
+        GridCoordinateSystem grid,
+        UnitViewRegistry unitViewRegistry,
+        UnitAnimationSettings playerAnimation,
+        UnitAnimationSettings enemyAnimation)
     {
         this.grid = grid;
         this.unitViewRegistry = unitViewRegistry;
+        this.playerAnimation = playerAnimation;
+        this.enemyAnimation = enemyAnimation;
     }
-
-    private const float PlayerMoveSpeed = 5.5f;
-    private const float EnemyMoveSpeed = 4.2f;
 
     public IEnumerator AnimateMove(Unit mover, Vector3Int gridPos)
     {
         Vector3 worldPos = grid.GridToWorld(gridPos);
         UnitView view = unitViewRegistry.GetUnitView(mover);
-        float speed = mover != null && mover.Team == Team.Enemy ? EnemyMoveSpeed : PlayerMoveSpeed;
+        float speed = MoveSpeed(mover);
         yield return view.MoveTo(worldPos, speed);
+    }
+
+    private float MoveSpeed(Unit mover)
+    {
+        bool enemy = mover != null && mover.Team == Team.Enemy;
+        UnitAnimationSettings settings = enemy ? enemyAnimation : playerAnimation;
+        if (settings != null)
+        {
+            return settings.moveSpeed;
+        }
+
+        return enemy ? 5.46f : 7.15f;
     }
 
     public void SetMoving(Unit mover, bool moving)

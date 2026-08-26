@@ -9,11 +9,29 @@ public class Visualiser : MonoBehaviour
     [SerializeField] private UnitVisualiser unitVisualiser;
     [SerializeField] private Team team;
 
+    [Header("Arcane Surface (floors, obstacles, units)")]
+    [SerializeField] private ArcaneSurfaceSettings arcaneSurface = new ArcaneSurfaceSettings();
+
+    [Header("Player unit animation")]
+    [SerializeField] private UnitAnimationSettings playerAnimation = UnitAnimationSettings.CreatePlayer();
+
+    [Header("Enemy unit animation")]
+    [SerializeField] private UnitAnimationSettings enemyAnimation = UnitAnimationSettings.CreateEnemy();
+
     private GridRegistry gridRegistry;
     private GridCoordinateSystem gridCoordinateSystem;
     private CameraManager cameraManager;
 
     public ObstacleVisualiser ObstacleVisualiser => obstacleVisualiser;
+
+    public UnitAnimationSettings PlayerAnimation => playerAnimation;
+
+    public UnitAnimationSettings EnemyAnimation => enemyAnimation;
+
+    public UnitAnimationSettings AnimationFor(Team unitTeam)
+    {
+        return unitTeam == Team.Enemy ? enemyAnimation : playerAnimation;
+    }
 
     public void Initialise(
         GridRegistry gridRegistry,
@@ -28,6 +46,7 @@ public class Visualiser : MonoBehaviour
         this.gridRegistry = gridRegistry;
         this.gridCoordinateSystem = gridCoordinateSystem;
         this.cameraManager = cameraManager;
+        PresentationMaterials.ApplySurfaceSettings(arcaneSurface);
 
         fogOfWarVisualiser.Initialise(gridRegistry, visionRegistry, chunkManager, gridCoordinateSystem);
         obstacleVisualiser.Initialise(gridRegistry, visionRegistry, gridCoordinateSystem);
@@ -120,5 +139,15 @@ public class Visualiser : MonoBehaviour
         {
             camera.transform.GetComponent<CameraManager>()?.FocusOn(center);
         }
+    }
+
+    private void LateUpdate()
+    {
+        PresentationMaterials.ApplySurfaceSettings(arcaneSurface);
+    }
+
+    private void OnValidate()
+    {
+        PresentationMaterials.ApplySurfaceSettings(arcaneSurface);
     }
 }

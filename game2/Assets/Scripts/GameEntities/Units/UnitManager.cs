@@ -139,7 +139,7 @@ public class UnitManager
 
         if (view != null)
         {
-            view.PlayFallAndDestroy();
+            view.PlayFallAndDestroy(voidPos);
         }
     }
 }
