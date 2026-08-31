@@ -24,13 +24,6 @@ public class RewardManager
 
     public void StartReward()
     {
-        foreach (Unit unit in playerRoster.Roster)
-        {
-            // if unit is alive
-            unitProgressionSystem.AwardEncounterPoints(unit);
-        }
-
-        unitProgressionSystem.AwardUnallocatedPoints();
     }
 
     public void CompleteReward()

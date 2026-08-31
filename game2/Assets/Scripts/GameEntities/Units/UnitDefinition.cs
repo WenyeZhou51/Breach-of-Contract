@@ -16,8 +16,9 @@ public class UnitDefinition : ScriptableObject
     public WeaponDefinition StartingWeaponDef;
     public List<AugmentationDefinition> StartingAugmentations;
     public List<EquipmentDefinition> StartingEquipment;
-    public List<ConsumableDefinition> StartingConsumables;
     public EnemyBehaviorDefinition EnemyBehavior;
+    public bool BlocksAttacksFromFront;
+    public int Capacity = 3;
 
     public UnitView ViewPrefab;
 }

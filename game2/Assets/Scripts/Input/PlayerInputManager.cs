@@ -19,6 +19,7 @@ public class PlayerInputManager : MonoBehaviour
     private MenuManager menuManager;
     private GameStateManager gameStateManager;
     private EnemyIntentionPresenter enemyIntentionPresenter;
+    private CombatDebugView combatDebugView;
 
     private Camera mainCamera;
     private GridCoordinateSystem gridCoordinateSystem;
@@ -47,7 +48,7 @@ public class PlayerInputManager : MonoBehaviour
         Input.GamePlay.Ability2.performed += _ => controller.OnAbilityHotkey(1);
 
         Input.GamePlay.Pause.performed += _ => menuManager.SetMenu(MenuType.PauseMenu);
-        Input.GamePlay.ManageUnits.performed += _ => menuManager.SetMenu(MenuType.ManagingUnitsMenu);
+        Input.GamePlay.CycleUnit.performed += _ => HandleCycleUnit();
 
         Input.PauseMenu.Resume.performed += _ => menuManager.SetMenu(MenuType.None);
         Input.UnitManagementMenu.Resume.performed += _ => menuManager.SetMenu(MenuType.None);
@@ -58,13 +59,15 @@ public class PlayerInputManager : MonoBehaviour
         UnitSelectionController unitSelectionController,
         MenuManager menuManager,
         GameStateManager gameStateManager,
-        EnemyIntentionPresenter enemyIntentionPresenter)
+        EnemyIntentionPresenter enemyIntentionPresenter,
+        CombatDebugView combatDebugView)
     {
         this.controller = controller;
         this.unitSelectionController = unitSelectionController;
         this.menuManager = menuManager;
         this.gameStateManager = gameStateManager;
         this.enemyIntentionPresenter = enemyIntentionPresenter;
+        this.combatDebugView = combatDebugView;
     }
 
     public void ConfigureWorld(GridCoordinateSystem gridCoordinateSystem)
@@ -101,6 +104,7 @@ public class PlayerInputManager : MonoBehaviour
         cameraManager.Zoom(cameraZoom);
         cameraZoom = 0f;
         HandleCameraRotate();
+        HandleDebugToggle();
     }
 
     public void OnStateChanged(GameState state)
@@ -150,9 +154,19 @@ public class PlayerInputManager : MonoBehaviour
         }
     }
 
+    private void HandleCycleUnit()
+    {
+        if (controller == null)
+        {
+            return;
+        }
+
+        unitSelectionController?.SelectNext();
+    }
+
     private void HandleClick()
     {
-        if (IsPointerOverUi() || controller == null || controller.IsBusy)
+        if (IsPointerOverUi() || controller == null)
         {
             return;
         }
@@ -165,6 +179,11 @@ public class PlayerInputManager : MonoBehaviour
         {
             if (controller.IsAttackTargeting)
             {
+                if (controller.IsBusy)
+                {
+                    return;
+                }
+
                 controller.ConfirmAt(unit.GridPos);
                 if (unit.Team == Team.Enemy)
                 {
@@ -190,13 +209,18 @@ public class PlayerInputManager : MonoBehaviour
             return;
         }
 
+        if (controller.IsBusy)
+        {
+            return;
+        }
+
         enemyIntentionPresenter?.ClearInspect();
         controller.OnClicked();
     }
 
     private void HandleCancel()
     {
-        if (IsPointerOverUi() || controller == null || controller.IsBusy)
+        if (IsPointerOverUi() || controller == null)
         {
             return;
         }
@@ -242,6 +266,20 @@ public class PlayerInputManager : MonoBehaviour
         if (keyboard.eKey.wasPressedThisFrame)
         {
             cameraManager.RotateYaw(90f);
+        }
+    }
+
+    private void HandleDebugToggle()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null || combatDebugView == null)
+        {
+            return;
+        }
+
+        if (keyboard.tKey.wasPressedThisFrame)
+        {
+            combatDebugView.Toggle();
         }
     }
 

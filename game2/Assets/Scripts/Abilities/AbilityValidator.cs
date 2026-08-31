@@ -2,7 +2,14 @@ using System.Collections.Generic;
 
 public class AbilityValidator
 {
+    private readonly QuirkSystem quirkSystem;
+
     public AbilityRules Rules { get; private set; }
+
+    public AbilityValidator(QuirkSystem quirkSystem)
+    {
+        this.quirkSystem = quirkSystem;
+    }
 
     private readonly AbilityRules combatRules = new AbilityRules
     {
@@ -33,6 +40,11 @@ public class AbilityValidator
             return false;
         }
 
+        if (user.IsTurnComplete)
+        {
+            return false;
+        }
+
         if (Rules.IgnoreActionEconomy || category == AbilityCategory.Free)
         {
             return true;
@@ -40,15 +52,42 @@ public class AbilityValidator
 
         if (category == AbilityCategory.Movement)
         {
-            return !user.HasMoved;
+            return !user.HasMoved && user.RemainingActionPoints >= 1;
         }
 
         if (category == AbilityCategory.Attack)
         {
-            return !user.HasAttacked;
+            return !user.HasAttacked &&
+                user.RemainingActionPoints >= 1 &&
+                !quirkSystem.BlocksAttack(user);
         }
 
         return false;
+    }
+
+    public bool CanAfford(Unit user, Ability ability)
+    {
+        return user != null && user.RemainingActionPoints >= GetActionPointCost(user, ability);
+    }
+
+    public bool CanAffordWeaponAttack(Unit user)
+    {
+        return user != null && user.RemainingActionPoints >= user.WeaponActionPointCost;
+    }
+
+    public static int GetActionPointCost(Unit user, Ability ability)
+    {
+        if (ability == null || ability.Category == AbilityCategory.Free)
+        {
+            return 0;
+        }
+
+        if (ability is AttackAbility)
+        {
+            return user != null ? user.WeaponActionPointCost : 1;
+        }
+
+        return 1;
     }
 
     public bool IsMovementAllowed(Unit user, float cost)

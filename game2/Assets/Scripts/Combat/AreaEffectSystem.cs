@@ -38,16 +38,51 @@ public class AreaEffectSystem
         return tiles;
     }
 
-    public void Execute(Unit source, Vector3Int origin, int radius, int damage, bool destroyCover, bool notifyPresentation = true)
+    public List<Vector3Int> GetCardinalCross(Vector3Int origin)
     {
-        List<Vector3Int> tiles = GetAffectedTiles(origin, radius);
+        Vector3Int[] offsets =
+        {
+            Vector3Int.zero,
+            new Vector3Int(1, 0, 0),
+            new Vector3Int(-1, 0, 0),
+            new Vector3Int(0, 1, 0),
+            new Vector3Int(0, -1, 0)
+        };
+
+        List<Vector3Int> tiles = new List<Vector3Int>();
+        for (int i = 0; i < offsets.Length; i++)
+        {
+            Vector3Int tile = origin + offsets[i];
+            if (gridRegistry.IsValidTile(tile))
+            {
+                tiles.Add(tile);
+            }
+        }
+
+        return tiles;
+    }
+
+    public void Execute(
+        Unit source,
+        Vector3Int origin,
+        IReadOnlyList<Vector3Int> tiles,
+        int damage,
+        bool destroyCover,
+        bool notifyPresentation = true)
+    {
+        if (tiles == null)
+        {
+            return;
+        }
+
         if (notifyPresentation)
         {
             BlastResolved?.Invoke(source, origin, tiles);
         }
 
-        foreach (Vector3Int tile in tiles)
+        for (int i = 0; i < tiles.Count; i++)
         {
+            Vector3Int tile = tiles[i];
             if (destroyCover)
             {
                 obstacleSystem.DestroyCover(tile);
@@ -71,5 +106,10 @@ public class AreaEffectSystem
                 FinalDamage = damage
             });
         }
+    }
+
+    public void Execute(Unit source, Vector3Int origin, int radius, int damage, bool destroyCover, bool notifyPresentation = true)
+    {
+        Execute(source, origin, GetAffectedTiles(origin, radius), damage, destroyCover, notifyPresentation);
     }
 }

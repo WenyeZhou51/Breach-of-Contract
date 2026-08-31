@@ -1,7 +1,4 @@
-using NUnit.Framework;
 using System;
-using UnityEngine;
-using System.Collections.Generic;
 
 public class CombatManager
 {
@@ -9,29 +6,33 @@ public class CombatManager
     private readonly EnemySpawner spawner;
     private readonly UnitRegistry unitRegistry;
     private readonly AbilityValidator abilityValidator;
+    private readonly ObjectiveSystem objectiveSystem;
 
-    public event Action OnCombatCompleted;
+    /// <summary>True when the contract was won, false when the squad was wiped.</summary>
+    public event Action<bool> OnCombatCompleted;
 
-    public CombatManager(TurnSystem turnSystem, EnemySpawner spawner, UnitRegistry unitRegistry, AbilityValidator abilityValidator)
+    public CombatManager(
+        TurnSystem turnSystem,
+        EnemySpawner spawner,
+        UnitRegistry unitRegistry,
+        AbilityValidator abilityValidator,
+        ObjectiveSystem objectiveSystem)
     {
         this.turnSystem = turnSystem;
         this.spawner = spawner;
         this.unitRegistry = unitRegistry;
         this.abilityValidator = abilityValidator;
-    }
-
-    private void SpawnEnemies(ChunkNode chunk)
-    {
-        spawner.SpawnChunkEnemies(chunk);
+        this.objectiveSystem = objectiveSystem;
     }
 
     public void StartCombat(ChunkNode chunk)
     {
         abilityValidator.SetCombatRules();
+        objectiveSystem.Reset();
 
         turnSystem.ClearUnits();
 
-        SpawnEnemies(chunk); // shift to chunkload
+        spawner.SpawnChunkEnemies(chunk);
 
         foreach (Unit unit in unitRegistry.GetAllUnits())
         {
@@ -41,13 +42,14 @@ public class CombatManager
         turnSystem.StartRound();
     }
 
-    public void CompleteCombat()
+    public void CompleteCombat(bool victory)
     {
-        OnCombatCompleted?.Invoke();
+        turnSystem.ClearUnits();
+        OnCombatCompleted?.Invoke(victory);
     }
 
-    public void OnObjectiveComplete()
+    public void OnObjectiveResolved(bool victory)
     {
-        CompleteCombat();
+        CompleteCombat(victory);
     }
 }

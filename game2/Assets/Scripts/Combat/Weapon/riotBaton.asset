@@ -17,6 +17,7 @@ MonoBehaviour:
     Max: 3
   baseAccuracy: 95
   maxRange: 2
+  isMelee: 1
   weaponAbilities:
   - {fileID: 11400000, guid: 21e1af6a295948943a1819068487d804, type: 2}
   rangeBands: []

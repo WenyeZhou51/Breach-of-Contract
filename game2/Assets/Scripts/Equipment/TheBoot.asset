@@ -14,5 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
   ItemName: The Boot
   Description: Kick an adjacent enemy 2 tiles back. Remaining knockback into walls is dealt as HP damage.
+  HudIcon: 4
+  Price: 25
   GrantedAbilities:
   - {fileID: 11400000, guid: 7f1b5d24e0a372912d4f6081a3b5c5e5, type: 2}
+  UsesPerCombat: 0

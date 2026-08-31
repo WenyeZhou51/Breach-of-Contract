@@ -11,7 +11,13 @@ public class UnitControllerRouter
 
     public void HandleTurnStarted(Unit unit)
     {
-        if (unit != null && controllers.TryGetValue(unit.Team, out IUnitController controller))
+        if (unit == null)
+        {
+            return;
+        }
+
+        Team team = unit.IsControlled ? Team.Player : unit.Team;
+        if (controllers.TryGetValue(team, out IUnitController controller))
         {
             controller.HandleTurnStarted(unit);
         }
@@ -19,7 +25,13 @@ public class UnitControllerRouter
 
     public void HandleTurnEnded(Unit unit)
     {
-        if (unit != null && controllers.TryGetValue(unit.Team, out IUnitController controller))
+        if (unit == null)
+        {
+            return;
+        }
+
+        Team team = unit.IsControlled ? Team.Player : unit.Team;
+        if (controllers.TryGetValue(team, out IUnitController controller))
         {
             controller.HandleTurnEnded(unit);
         }

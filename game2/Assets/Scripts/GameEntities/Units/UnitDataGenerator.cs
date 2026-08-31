@@ -4,10 +4,12 @@ using UnityEngine;
 public class UnitDataGenerator
 {
     private readonly LevelUpRewardGenerator levelUpRewardGenerator;
+    private readonly UnitNameGenerator unitNameGenerator;
 
-    public UnitDataGenerator(LevelUpRewardGenerator levelUpRewardGenerator)
+    public UnitDataGenerator(LevelUpRewardGenerator levelUpRewardGenerator, UnitNameGenerator unitNameGenerator)
     {
         this.levelUpRewardGenerator = levelUpRewardGenerator;
+        this.unitNameGenerator = unitNameGenerator;
     }
 
     public UnitSpawnData GenerateUnitData(UnitDefinition unitClass)
@@ -16,18 +18,21 @@ public class UnitDataGenerator
 
         progressionData.PendingLevelUps.Add(levelUpRewardGenerator.GeneratePendingLevelUp(progressionData, 1));
 
+        int maxHealth = unitClass.MaxHealth.Roll();
+
         return new UnitSpawnData
         {
             Definition = unitClass,
-            Name = GenerateRandomName(),
-            MaxHealth = unitClass.MaxHealth.Roll(),
+            Name = unitNameGenerator.GenerateName(),
+            MaxHealth = maxHealth,
+            CurrentHealth = maxHealth,
             Vision = unitClass.Vision.Roll(),
             Initiative = unitClass.Initiative.Roll(),
             MovementRange = unitClass.MovementRange.Roll(),
             Weapon = unitClass.StartingWeaponDef,
             Augmentations = CopyList(unitClass.StartingAugmentations),
             Equipments = CopyList(unitClass.StartingEquipment),
-            Consumables = CopyList(unitClass.StartingConsumables),
+            Capacity = unitClass.Capacity > 0 ? unitClass.Capacity : 3,
             ProgressionData = progressionData
         };
     }
@@ -35,10 +40,5 @@ public class UnitDataGenerator
     private static List<T> CopyList<T>(List<T> source)
     {
         return source != null ? new List<T>(source) : new List<T>();
-    }
-
-    private string GenerateRandomName() // extract to new script
-    {
-        return "RandName"; // temp
     }
 }

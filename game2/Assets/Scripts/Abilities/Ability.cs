@@ -9,6 +9,7 @@ public abstract class Ability
 
     public string Name => definition.AbilityName;
     public AbilityCategory Category => definition.Category;
+    public AbilityDefinition Definition => definition;
 
     public abstract bool CanExecute(Unit user, AbilityTarget target);
 

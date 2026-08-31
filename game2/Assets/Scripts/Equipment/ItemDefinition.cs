@@ -8,6 +8,12 @@ public abstract class ItemDefinition : ScriptableObject
     public string Description;
     public List<AbilityDefinition> GrantedAbilities;
 
+    [Tooltip("CombatHUD extra box and inspect icon. Author this when creating the item.")]
+    public HudIconType HudIcon = HudIconType.Equipment;
+
+    [Tooltip("Cybercity shop price in gold.")]
+    public int Price = 20;
+
     public IEnumerable<AbilityDefinition> GetGrantedAbilities()
     {
         if (GrantedAbilities == null)

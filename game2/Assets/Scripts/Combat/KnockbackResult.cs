@@ -8,6 +8,7 @@ public struct KnockbackResult
     public Vector3Int Destination;
     public Vector3Int Direction;
     public List<Vector3Int> Path;
+    public List<KnockbackResult> Cascades;
     public int Travelled;
     public int LeftoverDistance;
     public bool FellIntoVoid;

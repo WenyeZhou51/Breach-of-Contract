@@ -23,5 +23,5 @@ MonoBehaviour:
   maxHP: 1
   destructible: 1
   explosive: 1
-  explosionDamage: 3
+  explosionDamage: 4
   explosionRadius: 1

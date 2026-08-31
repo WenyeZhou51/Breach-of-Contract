@@ -29,13 +29,34 @@ public class PreviewVisualiser : MonoBehaviour
                 break;
 
             case AreaPreviewData areaPreviewData:
-                DrawTiles(areaPreviewData.Tiles, new Color(1f, 0.45f, 0.12f, 0.5f));
+                Color areaColor = areaPreviewData.Color.a > 0f
+                    ? areaPreviewData.Color
+                    : new Color(1f, 0.45f, 0.12f, 0.5f);
+                DrawTiles(areaPreviewData.Tiles, areaColor);
                 break;
 
             case KnockbackPreviewData knockbackPreviewData:
                 DrawTiles(
                     new[] { knockbackPreviewData.TargetPos, knockbackPreviewData.DestinationPos },
                     new Color(0.95f, 0.55f, 0.2f, 0.55f));
+                break;
+
+            case ChargePreviewData chargePreviewData:
+                List<Vector3Int> chargeTiles = new List<Vector3Int>();
+                if (chargePreviewData.Path != null)
+                {
+                    chargeTiles.AddRange(chargePreviewData.Path);
+                }
+
+                chargeTiles.Add(chargePreviewData.TargetPos);
+                chargeTiles.Add(chargePreviewData.KnockbackDestination);
+                DrawTiles(chargeTiles, new Color(0.95f, 0.55f, 0.2f, 0.55f));
+                break;
+
+            case SwapPreviewData swapPreviewData:
+                DrawTiles(
+                    new[] { swapPreviewData.UserPos, swapPreviewData.TargetPos },
+                    new Color(0.55f, 0.85f, 1f, 0.55f));
                 break;
         }
     }

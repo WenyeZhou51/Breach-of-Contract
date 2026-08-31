@@ -9,7 +9,9 @@ public class ApproachAndMeleeBehavior : IEnemyBehavior
         if (intention.HasAttack && !actor.HasMoved)
         {
             AttackAbility attack = FindAbility<AttackAbility>(actor);
-            if (attack != null && intention.AttackOrigin == actor.GridPos)
+            if (attack != null &&
+                intention.AttackOrigin == actor.GridPos &&
+                CanAttackFrom(actor, actor.GridPos, intention.AttackTarget, context))
             {
                 return EnemyAction.Attack(attack, MakeTarget(intention.AttackTarget));
             }
@@ -21,7 +23,8 @@ public class ApproachAndMeleeBehavior : IEnemyBehavior
             if (attack != null)
             {
                 AbilityTarget attackTarget = MakeTarget(intention.AttackTarget);
-                if (attack.CanExecute(actor, attackTarget))
+                if (attack.CanExecute(actor, attackTarget) &&
+                    CanAttackFrom(actor, actor.GridPos, intention.AttackTarget, context))
                 {
                     return EnemyAction.Attack(attack, attackTarget);
                 }
@@ -53,7 +56,8 @@ public class ApproachAndMeleeBehavior : IEnemyBehavior
             return EnemyIntention.None(actor);
         }
 
-        Unit target = FindNearestHostile(actor, context);
+        IReadOnlyList<Vector3Int> reachable = context.MovementSystem.GetReachableTiles(actor, actor.MovementRange);
+        Unit target = FindNearestHostile(actor, context, reachable);
         if (target == null)
         {
             return EnemyIntention.None(actor);
@@ -69,7 +73,7 @@ public class ApproachAndMeleeBehavior : IEnemyBehavior
             };
         }
 
-        Vector3Int? destination = FindApproachTile(actor, target, context);
+        Vector3Int? destination = FindApproachTile(actor, target, context, reachable);
         if (!destination.HasValue)
         {
             return EnemyIntention.None(actor);
@@ -105,13 +109,14 @@ public class ApproachAndMeleeBehavior : IEnemyBehavior
         }
 
         float distance = context.GridGeometry.Octile(from, target.GridPos);
-        if (distance > actor.EquippedWeapon.MaxRange ||
+        if (distance > GetWeaponRangeAt(actor, from, context) ||
             !context.LosSystem.HasLineOfSight(from, target.GridPos))
         {
             return false;
         }
 
-        return context.HunkerSystem == null || !context.HunkerSystem.IsAttackBlocked(from, target);
+        return context.CombatResolver == null ||
+               !context.CombatResolver.IsWeaponAttackWasted(from, target);
     }
 
     private static AbilityTarget MakeTarget(Unit target)
@@ -123,13 +128,22 @@ public class ApproachAndMeleeBehavior : IEnemyBehavior
         };
     }
 
-    private static Unit FindNearestHostile(Unit actor, EnemyDecisionContext context)
+    private static Unit FindNearestHostile(
+        Unit actor,
+        EnemyDecisionContext context,
+        IReadOnlyList<Vector3Int> reachable)
     {
         Team hostileTeam = actor.Team == Team.Player ? Team.Enemy : Team.Player;
         IReadOnlyList<Unit> hostiles = context.UnitRegistry.GetUnitsInTeam(hostileTeam);
 
         Unit nearest = null;
+        Unit nearestAttackable = null;
+        Unit nearestDecoy = null;
+        Unit nearestAttackableDecoy = null;
         float bestDistance = float.MaxValue;
+        float bestAttackableDistance = float.MaxValue;
+        float bestDecoyDistance = float.MaxValue;
+        float bestAttackableDecoyDistance = float.MaxValue;
 
         for (int i = 0; i < hostiles.Count; i++)
         {
@@ -140,37 +154,134 @@ public class ApproachAndMeleeBehavior : IEnemyBehavior
             }
 
             float distance = context.GridGeometry.Octile(actor.GridPos, candidate.GridPos);
+            bool attackable = CanThreaten(actor, candidate, context, reachable);
+            if (candidate.IsDecoy)
+            {
+                if (distance < bestDecoyDistance)
+                {
+                    bestDecoyDistance = distance;
+                    nearestDecoy = candidate;
+                }
+
+                if (attackable && distance < bestAttackableDecoyDistance)
+                {
+                    bestAttackableDecoyDistance = distance;
+                    nearestAttackableDecoy = candidate;
+                }
+
+                continue;
+            }
+
             if (distance < bestDistance)
             {
                 bestDistance = distance;
                 nearest = candidate;
             }
+
+            if (attackable && distance < bestAttackableDistance)
+            {
+                bestAttackableDistance = distance;
+                nearestAttackable = candidate;
+            }
         }
 
-        return nearest;
+        if (nearestAttackableDecoy != null)
+        {
+            return nearestAttackableDecoy;
+        }
+
+        if (nearestDecoy != null)
+        {
+            return nearestDecoy;
+        }
+
+        return nearestAttackable != null ? nearestAttackable : nearest;
     }
 
-    private static Vector3Int? FindApproachTile(Unit actor, Unit target, EnemyDecisionContext context)
+    private static bool CanThreaten(
+        Unit actor,
+        Unit target,
+        EnemyDecisionContext context,
+        IReadOnlyList<Vector3Int> reachable)
     {
-        IReadOnlyList<Vector3Int> reachable = context.MovementSystem.GetReachableTiles(actor, actor.MovementRange);
-        if (reachable.Count == 0)
+        if (CanAttackFrom(actor, actor.GridPos, target, context))
+        {
+            return true;
+        }
+
+        if (reachable == null)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < reachable.Count; i++)
+        {
+            if (CanAttackFrom(actor, reachable[i], target, context))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static Vector3Int? FindApproachTile(
+        Unit actor,
+        Unit target,
+        EnemyDecisionContext context,
+        IReadOnlyList<Vector3Int> reachable)
+    {
+        if (reachable == null || reachable.Count == 0)
         {
             return null;
         }
 
-        float attackRange = actor.EquippedWeapon != null ? actor.EquippedWeapon.MaxRange : 1.4f;
-        Vector3Int best = reachable[0];
+        Vector3Int? safeAttack = FindBestTile(actor, target, context, reachable, true, true);
+        if (safeAttack.HasValue)
+        {
+            return safeAttack;
+        }
+
+        Vector3Int? smokeAttack = FindBestTile(actor, target, context, reachable, false, true);
+        if (smokeAttack.HasValue)
+        {
+            return smokeAttack;
+        }
+
+        Vector3Int? safeApproach = FindBestTile(actor, target, context, reachable, true, false);
+        return safeApproach ?? FindBestTile(actor, target, context, reachable, false, false);
+    }
+
+    private static Vector3Int? FindBestTile(
+        Unit actor,
+        Unit target,
+        EnemyDecisionContext context,
+        IReadOnlyList<Vector3Int> reachable,
+        bool avoidSmoke,
+        bool requireAttack)
+    {
+        Vector3Int? best = null;
         float bestScore = float.MaxValue;
 
         for (int i = 0; i < reachable.Count; i++)
         {
             Vector3Int tile = reachable[i];
+            bool canAttack = CanAttackFrom(actor, tile, target, context);
+            if (requireAttack && !canAttack)
+            {
+                continue;
+            }
+
+            if (avoidSmoke && PathUsesAvoidedTiles(actor, tile, context))
+            {
+                continue;
+            }
+
             float distance = context.GridGeometry.Octile(tile, target.GridPos);
             float score = distance;
-            if (distance <= attackRange)
+            if (canAttack)
             {
-                bool blocked = context.HunkerSystem != null && context.HunkerSystem.IsAttackBlocked(tile, target);
-                score -= blocked ? 400f : 1000f;
+                score -= 1000f;
             }
 
             if (score < bestScore)
@@ -181,6 +292,41 @@ public class ApproachAndMeleeBehavior : IEnemyBehavior
         }
 
         return best;
+    }
+
+    private static bool PathUsesAvoidedTiles(Unit actor, Vector3Int destination, EnemyDecisionContext context)
+    {
+        TileEffectSystem effects = context.TileEffectSystem;
+        if (effects == null)
+        {
+            return false;
+        }
+
+        if (effects.IsAvoidedByEnemies(destination))
+        {
+            return true;
+        }
+
+        MoveResult move = context.MovementSystem.EvaluateMove(actor, destination);
+        return move.Success && effects.PathTouchesAvoided(move.Path, actor.GridPos);
+    }
+
+    private static int GetWeaponRangeAt(Unit actor, Vector3Int from, EnemyDecisionContext context)
+    {
+        if (actor.EquippedWeapon == null)
+        {
+            return 1;
+        }
+
+        int weapon = actor.EquippedWeapon.MaxRange;
+        TileEffectSystem effects = context.TileEffectSystem;
+        if (effects == null)
+        {
+            return weapon;
+        }
+
+        int cap = effects.GetWeaponRangeCap(from);
+        return cap > 0 ? UnityEngine.Mathf.Min(weapon, cap) : weapon;
     }
 
     private static T FindAbility<T>(Unit actor) where T : Ability

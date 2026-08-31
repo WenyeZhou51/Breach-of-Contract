@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c41225187dcbb7947bf01e2dc29c7ec0, type: 3}
   m_Name: TrooperBehavior
   m_EditorClassIdentifier: Assembly-CSharp::ApproachAndMeleeBehaviorDefinition
-  PatternDescription: Ranged trooper that closes to firing range and shoots the closest unit.
+  PatternDescription: Ranged attacker that closes to firing range and shoots the closest unit.

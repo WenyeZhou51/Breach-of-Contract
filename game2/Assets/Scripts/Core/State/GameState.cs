@@ -1,5 +1,3 @@
-using UnityEngine;
-
 public enum GameState
 {
     MainMenu,
@@ -13,5 +11,8 @@ public enum GameState
     SelectingChunk,
 
     Victory,
-    Defeat
+    Defeat,
+
+    Town,
+    ContractComplete
 }

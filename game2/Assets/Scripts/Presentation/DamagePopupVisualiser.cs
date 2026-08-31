@@ -8,6 +8,9 @@ public class DamagePopupVisualiser : MonoBehaviour
     private static readonly Color PanelColor = new Color(0.06f, 0.06f, 0.07f, 0.94f);
     private static readonly Color IconColor = new Color(1f, 0.52f, 0.32f, 1f);
     private static readonly Color NumberColor = new Color(1f, 0.94f, 0.78f, 1f);
+    private static readonly Color StunColor = new Color(1f, 0.88f, 0.42f, 1f);
+    private static readonly Color CritColor = new Color(1f, 0.82f, 0.28f, 1f);
+    private static readonly Color HealColor = new Color(0.45f, 0.92f, 0.55f, 1f);
 
     private UnitViewRegistry unitViewRegistry;
     private GridCoordinateSystem gridCoordinateSystem;
@@ -39,7 +42,63 @@ public class DamagePopupVisualiser : MonoBehaviour
             return;
         }
 
+        if (result.IsCrit)
+        {
+            StartCoroutine(PlayPopup(unit, "CRIT " + result.FinalDamage, CritColor));
+            return;
+        }
+
         StartCoroutine(PlayPopup(unit, result.FinalDamage.ToString(), NumberColor));
+    }
+
+    public void HandleHeal(Unit unit, int amount)
+    {
+        if (unit == null || amount <= 0)
+        {
+            return;
+        }
+
+        StartCoroutine(PlayPopup(unit, "+" + amount, HealColor, HudIconType.Augment));
+    }
+
+    public void HandleBurningChanged(Unit unit, bool burning)
+    {
+        if (!burning || unit == null)
+        {
+            return;
+        }
+
+        StartCoroutine(PlayPopup(unit, "BURNING", new Color(1f, 0.45f, 0.12f, 1f), HudIconType.Fire));
+    }
+
+    public void HandleTemporaryArmorApplied(Unit unit, int amount)
+    {
+        if (unit == null || amount <= 0)
+        {
+            return;
+        }
+
+        StartCoroutine(PlayPopup(unit, "+" + amount + " ARMOR", new Color(0.75f, 0.85f, 1f, 1f), HudIconType.Armor));
+    }
+
+    public void HandleControlChanged(Unit unit, bool controlled)
+    {
+        if (!controlled || unit == null)
+        {
+            return;
+        }
+
+        StartCoroutine(PlayPopup(unit, "CONTROLLED", new Color(0.78f, 0.45f, 1f, 1f), HudIconType.Psionic));
+    }
+
+    public void HandleStunChanged(Unit unit, bool stunned)
+    {
+        if (!stunned || unit == null)
+        {
+            return;
+        }
+
+        StartCoroutine(PlayPopup(unit, "STUNNED", StunColor, HudIconType.Flashbang));
     }
 
     private Vector3 ResolveWorldPosition(Unit unit)
@@ -56,22 +115,22 @@ public class DamagePopupVisualiser : MonoBehaviour
     private float ImpactDelay(Unit unit)
     {
         UnitView view = unitViewRegistry != null ? unitViewRegistry.GetUnitView(unit) : null;
-        if (view != null && view.AnimationSettings != null)
+        if (view != null)
         {
-            return view.AnimationSettings.impactFeedbackDelaySeconds;
+            return view.ResolveImpactFeedbackDelay();
         }
 
         return DefaultImpactDelaySeconds;
     }
 
-    private IEnumerator PlayPopup(Unit unit, string label, Color numberColor)
+    private IEnumerator PlayPopup(Unit unit, string label, Color numberColor, HudIconType iconType = HudIconType.Damage)
     {
         yield return new WaitForSeconds(ImpactDelay(unit));
 
         // Resolve the anchor after the delay so knockback / movement during the
         // impact presentation does not leave the popup floating in empty space.
         Vector3 worldPos = ResolveWorldPosition(unit);
-        GameObject popup = CreatePopup(label, numberColor);
+        GameObject popup = CreatePopup(label, numberColor, iconType);
         RectTransform rect = popup.GetComponent<RectTransform>();
         CanvasGroup group = popup.GetComponent<CanvasGroup>();
 
@@ -92,7 +151,7 @@ public class DamagePopupVisualiser : MonoBehaviour
         Destroy(popup);
     }
 
-    private GameObject CreatePopup(string label, Color numberColor)
+    private GameObject CreatePopup(string label, Color numberColor, HudIconType iconType)
     {
         GameObject popup = new GameObject("DamagePopup", typeof(RectTransform), typeof(CanvasRenderer), typeof(CanvasGroup));
         popup.transform.SetParent(canvasRect, false);
@@ -111,8 +170,8 @@ public class DamagePopupVisualiser : MonoBehaviour
         GameObject iconObject = new GameObject("Icon", typeof(RectTransform), typeof(CanvasRenderer));
         iconObject.transform.SetParent(popup.transform, false);
         HudVectorIcon icon = iconObject.AddComponent<HudVectorIcon>();
-        icon.IconType = HudIconType.Damage;
-        icon.color = IconColor;
+        icon.IconType = iconType;
+        icon.color = iconType == HudIconType.Damage ? IconColor : numberColor;
         icon.raycastTarget = false;
         RectTransform iconRect = icon.rectTransform;
         iconRect.anchorMin = new Vector2(0f, 0.5f);
@@ -129,7 +188,7 @@ public class DamagePopupVisualiser : MonoBehaviour
         text.alignment = TextAlignmentOptions.Left;
         text.color = numberColor;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         text.fontStyle = FontStyles.Bold;
         text.extraPadding = true;
         text.overflowMode = TextOverflowModes.Overflow;

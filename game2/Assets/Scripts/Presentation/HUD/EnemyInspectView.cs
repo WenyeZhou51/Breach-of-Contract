@@ -9,7 +9,8 @@ public class EnemyInspectView : MonoBehaviour
     private static readonly Color ValueColor = Color.white;
 
     private CanvasGroup canvasGroup;
-    private Image portrait;
+    private RawImage portrait;
+    private InspectPortraitView portraitView;
     private TMP_Text titleText;
     private TMP_Text rangeText;
     private TMP_Text moveText;
@@ -32,8 +33,7 @@ public class EnemyInspectView : MonoBehaviour
         }
 
         titleText.text = FormatTitle(unit, index);
-        portrait.sprite = ResolvePortrait(unit);
-        portrait.enabled = portrait.sprite != null;
+        portraitView.Show(unit);
         rangeText.text = unit.EquippedWeapon != null ? unit.EquippedWeapon.MaxRange.ToString() : "-";
         moveText.text = unit.MovementRange.ToString();
         hpText.text = $"{unit.healthComponent.CurrentHealth}/{unit.healthComponent.MaxHealth}";
@@ -52,6 +52,7 @@ public class EnemyInspectView : MonoBehaviour
 
         canvasGroup.alpha = 0f;
         canvasGroup.blocksRaycasts = false;
+        portraitView?.Hide();
     }
 
     private static string FormatTitle(Unit unit, int index)
@@ -73,26 +74,22 @@ public class EnemyInspectView : MonoBehaviour
 
     private static string ResolvePattern(Unit unit)
     {
+        if (unit.IsStunned)
+        {
+            return "STUNNED — skips next turn.";
+        }
+
+        if (unit.BlocksAttacksFromFront)
+        {
+            return "Melee attacker with a shield. Immune to attacks from the front.";
+        }
+
         if (unit.BehaviorDefinition != null && !string.IsNullOrWhiteSpace(unit.BehaviorDefinition.PatternDescription))
         {
             return unit.BehaviorDefinition.PatternDescription;
         }
 
         return "Melee attacker that charges at the closest unit.";
-    }
-
-    private static Sprite ResolvePortrait(Unit unit)
-    {
-        if (unit.Definition != null && unit.Definition.ViewPrefab != null)
-        {
-            SpriteRenderer renderer = unit.Definition.ViewPrefab.GetComponent<SpriteRenderer>();
-            if (renderer != null && renderer.sprite != null)
-            {
-                return renderer.sprite;
-            }
-        }
-
-        return null;
     }
 
     private void BuildUi()
@@ -120,10 +117,10 @@ public class EnemyInspectView : MonoBehaviour
         GameObject panel = new GameObject("Panel", typeof(RectTransform), typeof(CanvasRenderer));
         panel.transform.SetParent(canvasObject.transform, false);
         RectTransform panelRect = panel.GetComponent<RectTransform>();
-        panelRect.anchorMin = new Vector2(0f, 1f);
-        panelRect.anchorMax = new Vector2(0f, 1f);
-        panelRect.pivot = new Vector2(0f, 1f);
-        panelRect.anchoredPosition = new Vector2(24f, -24f);
+        panelRect.anchorMin = new Vector2(1f, 1f);
+        panelRect.anchorMax = new Vector2(1f, 1f);
+        panelRect.pivot = new Vector2(1f, 1f);
+        panelRect.anchoredPosition = new Vector2(-24f, -24f);
         panelRect.sizeDelta = new Vector2(360f, 248f);
 
         HudRoundedRect background = panel.AddComponent<HudRoundedRect>();
@@ -132,17 +129,36 @@ public class EnemyInspectView : MonoBehaviour
         background.CornerRadius = 12f;
         canvasGroup = panel.AddComponent<CanvasGroup>();
 
+        GameObject portraitFrame = new GameObject("PortraitFrame", typeof(RectTransform), typeof(CanvasRenderer));
+        portraitFrame.transform.SetParent(panel.transform, false);
+        HudRoundedRect frame = portraitFrame.AddComponent<HudRoundedRect>();
+        frame.raycastTarget = false;
+        frame.color = new Color(0.02f, 0.02f, 0.025f, 1f);
+        frame.CornerRadius = 8f;
+        RectTransform frameRect = portraitFrame.GetComponent<RectTransform>();
+        frameRect.anchorMin = new Vector2(0f, 1f);
+        frameRect.anchorMax = new Vector2(0f, 1f);
+        frameRect.pivot = new Vector2(0f, 1f);
+        frameRect.anchoredPosition = new Vector2(16f, -16f);
+        frameRect.sizeDelta = new Vector2(96f, 96f);
+
         GameObject portraitObject = new GameObject("Portrait", typeof(RectTransform), typeof(CanvasRenderer));
-        portraitObject.transform.SetParent(panel.transform, false);
-        portrait = portraitObject.AddComponent<Image>();
+        portraitObject.transform.SetParent(portraitFrame.transform, false);
+        portrait = portraitObject.AddComponent<RawImage>();
         portrait.raycastTarget = false;
-        portrait.preserveAspect = true;
         RectTransform portraitRect = portrait.rectTransform;
-        portraitRect.anchorMin = new Vector2(0f, 1f);
-        portraitRect.anchorMax = new Vector2(0f, 1f);
-        portraitRect.pivot = new Vector2(0f, 1f);
-        portraitRect.anchoredPosition = new Vector2(16f, -16f);
-        portraitRect.sizeDelta = new Vector2(88f, 88f);
+        portraitRect.anchorMin = Vector2.zero;
+        portraitRect.anchorMax = Vector2.one;
+        portraitRect.offsetMin = new Vector2(4f, 4f);
+        portraitRect.offsetMax = new Vector2(-4f, -4f);
+
+        portraitView = gameObject.GetComponent<InspectPortraitView>();
+        if (portraitView == null)
+        {
+            portraitView = gameObject.AddComponent<InspectPortraitView>();
+        }
+
+        portraitView.Bind(portrait);
 
         titleText = CreateText(panel.transform, "Title", 22, FontStyles.Bold, ValueColor);
         RectTransform titleRect = titleText.rectTransform;
@@ -158,7 +174,7 @@ public class EnemyInspectView : MonoBehaviour
         damageText = CreateStat(panel.transform, "DMG", 240f, -80f);
 
         patternText = CreateText(panel.transform, "Pattern", 16, FontStyles.Normal, LabelColor);
-        patternText.enableWordWrapping = true;
+        patternText.textWrappingMode = TextWrappingModes.Normal;
         patternText.alignment = TextAlignmentOptions.TopLeft;
         RectTransform patternRect = patternText.rectTransform;
         patternRect.anchorMin = new Vector2(0f, 0f);
@@ -199,7 +215,7 @@ public class EnemyInspectView : MonoBehaviour
         text.fontStyle = style;
         text.color = color;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         text.extraPadding = true;
         text.overflowMode = TextOverflowModes.Overflow;
         text.alignment = TextAlignmentOptions.Left;

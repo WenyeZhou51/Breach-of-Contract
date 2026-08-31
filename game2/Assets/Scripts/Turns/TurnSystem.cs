@@ -3,9 +3,13 @@ using System;
 public class TurnSystem
 {
     private readonly TurnRegistry turnRegistry = new TurnRegistry();
+    private readonly StunSystem stunSystem;
 
     private Unit activeUnit;
+    private Unit extraTurnUnit;
     private int round = 1;
+
+    public event Action<Unit> ExtraTurnGranted;
 
     public event Action<Unit> OnTurnStarted;
     public event Action<Unit> OnTurnEnded;
@@ -16,6 +20,11 @@ public class TurnSystem
     public int Round => round;
     public bool IsPlayerPhase { get; private set; }
     public Unit CurrentUnit => activeUnit;
+
+    public TurnSystem(StunSystem stunSystem)
+    {
+        this.stunSystem = stunSystem;
+    }
 
     public void StartRound()
     {
@@ -29,7 +38,9 @@ public class TurnSystem
 
         for (int i = 0; i < turnRegistry.Count; i++)
         {
-            turnRegistry.GetEntry(i).Unit.StartTurn();
+            Unit unit = turnRegistry.GetEntry(i).Unit;
+            unit.StartTurn();
+            stunSystem.ApplyTurnStart(unit);
         }
 
         StartPlayerPhase();
@@ -37,7 +48,12 @@ public class TurnSystem
 
     public void SetActiveUnit(Unit unit)
     {
-        if (!IsPlayerPhase || unit == null || unit.Team != Team.Player)
+        if (!IsPlayerPhase || unit == null)
+        {
+            return;
+        }
+
+        if (unit.Team != Team.Player && !unit.IsControlled)
         {
             return;
         }
@@ -48,6 +64,11 @@ public class TurnSystem
         }
 
         activeUnit = unit;
+    }
+
+    public void QueueExtraTurn(Unit unit)
+    {
+        extraTurnUnit = unit;
     }
 
     public void EndTurn()
@@ -80,6 +101,10 @@ public class TurnSystem
     public void AddUnit(Unit unit)
     {
         turnRegistry.Add(unit, unit.Team);
+        if (!IsPlayerPhase && unit != null && unit.Team == Team.Enemy)
+        {
+            RollEnemyTurnOrder(unit);
+        }
     }
 
     public void RemoveUnit(Unit unit)
@@ -99,6 +124,8 @@ public class TurnSystem
         turnRegistry.Clear();
         activeUnit = null;
         IsPlayerPhase = false;
+        round = 1;
+        stunSystem.ClearAll();
     }
 
     private void StartPlayerPhase()
@@ -112,13 +139,13 @@ public class TurnSystem
             return;
         }
 
-        activeUnit = first;
-        OnTurnStarted?.Invoke(first);
+        BeginUnitTurn(first);
     }
 
     private void StartEnemyPhase()
     {
         IsPlayerPhase = false;
+        RollEnemyTurnOrders();
         OnPhaseChanged?.Invoke(false);
         Unit first = FindNextUnfinished(Team.Enemy);
         if (first == null)
@@ -127,19 +154,22 @@ public class TurnSystem
             return;
         }
 
-        activeUnit = first;
-        OnTurnStarted?.Invoke(first);
+        BeginUnitTurn(first);
     }
 
     private void AdvancePhase()
     {
+        if (TryBeginExtraTurn())
+        {
+            return;
+        }
+
         if (IsPlayerPhase)
         {
             Unit next = FindNextUnfinished(Team.Player);
             if (next != null)
             {
-                activeUnit = next;
-                OnTurnStarted?.Invoke(next);
+                BeginUnitTurn(next);
                 return;
             }
 
@@ -150,12 +180,39 @@ public class TurnSystem
         Unit nextEnemy = FindNextUnfinished(Team.Enemy);
         if (nextEnemy != null)
         {
-            activeUnit = nextEnemy;
-            OnTurnStarted?.Invoke(nextEnemy);
+            BeginUnitTurn(nextEnemy);
             return;
         }
 
         EndRound();
+    }
+
+    private void BeginUnitTurn(Unit unit)
+    {
+        activeUnit = unit;
+        if (unit != null && unit.IsStunned)
+        {
+            stunSystem.ApplyTurnStart(unit);
+            FinishUnit(unit);
+            return;
+        }
+
+        OnTurnStarted?.Invoke(unit);
+    }
+
+    private bool TryBeginExtraTurn()
+    {
+        Unit unit = extraTurnUnit;
+        extraTurnUnit = null;
+        if (unit == null || unit.healthComponent.CurrentHealth <= 0)
+        {
+            return false;
+        }
+
+        unit.StartTurn();
+        ExtraTurnGranted?.Invoke(unit);
+        BeginUnitTurn(unit);
+        return true;
     }
 
     private void EndRound()
@@ -186,12 +243,45 @@ public class TurnSystem
                 continue;
             }
 
-            if (best == null || unit.Initiative > best.Initiative)
+            if (best == null || IsEarlierInTeamOrder(unit, best, team))
             {
                 best = unit;
             }
         }
 
         return best;
+    }
+
+    private void RollEnemyTurnOrders()
+    {
+        for (int i = 0; i < turnRegistry.Count; i++)
+        {
+            RollEnemyTurnOrder(turnRegistry.GetEntry(i).Unit);
+        }
+    }
+
+    private static void RollEnemyTurnOrder(Unit unit)
+    {
+        if (unit == null || unit.Team != Team.Enemy || unit.healthComponent.CurrentHealth <= 0)
+        {
+            return;
+        }
+
+        unit.SetTurnOrder(unit.Initiative + UnityEngine.Random.Range(1, 9));
+    }
+
+    private static bool IsEarlierInTeamOrder(Unit candidate, Unit current, Team team)
+    {
+        if (team == Team.Enemy)
+        {
+            if (candidate.TurnOrder != current.TurnOrder)
+            {
+                return candidate.TurnOrder < current.TurnOrder;
+            }
+
+            return candidate.Initiative < current.Initiative;
+        }
+
+        return candidate.Initiative > current.Initiative;
     }
 }

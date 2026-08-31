@@ -12,22 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f26f1943b85ff5479f794f3c5ecc5ab, type: 3}
   m_Name: RiotControl
   m_EditorClassIdentifier: Assembly-CSharp::UnitDefinition
-  ClassName: Riot Control
+  ClassName: Lancers
   Team: 1
   MaxHealth:
-    Min: 10
-    Max: 10
+    Min: 6
+    Max: 6
   Vision:
     Min: 8
     Max: 8
   Initiative:
-    Min: 7
-    Max: 7
+    Min: 5
+    Max: 5
   MovementRange:
     Min: 5
     Max: 5
   InnateAbilitiesDef:
   - {fileID: 11400000, guid: 2cfaee8765cbfcb43952384774936684, type: 2}
-  StartingWeaponDef: {fileID: 11400000, guid: 2f5a6b7c8d9e04b5c6d7e8091a2b3c4d, type: 2}
+  StartingWeaponDef: {fileID: 11400000, guid: d541c176bb43ceb459781b4105d1de5b, type: 2}
   EnemyBehavior: {fileID: 11400000, guid: 8c85a5f2ac8b5aa4eae27161323f22c8, type: 2}
   ViewPrefab: {fileID: 1102343934809738511, guid: e5e9c18f825188e48af0cbd33c763919, type: 3}

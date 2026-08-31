@@ -1,15 +1,17 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerController : IUnitController
 {
     private readonly TargetingSystem targetingSystem;
     private readonly CommandProcessor commandProcessor;
+    private readonly HashSet<Unit> movingUnits = new HashSet<Unit>();
 
     private Unit currentUnit;
 
     public Unit CurrentUnit => currentUnit;
-    public bool IsBusy { get; private set; }
+    public bool IsBusy => currentUnit != null && movingUnits.Contains(currentUnit);
     public bool IsAttackTargeting => targetingSystem.CurrentAbility != null;
 
     public event Action<Unit> ActiveUnitChanged;
@@ -39,9 +41,18 @@ public class PlayerController : IUnitController
 
     public void HandleTurnEnded(Unit unit)
     {
+        if (unit != null)
+        {
+            movingUnits.Remove(unit);
+        }
+
+        if (currentUnit != unit)
+        {
+            return;
+        }
+
         targetingSystem.SetInteractable(false);
         currentUnit = null;
-        IsBusy = false;
         ActiveUnitChanged?.Invoke(null);
     }
 
@@ -67,7 +78,7 @@ public class PlayerController : IUnitController
 
         targetingSystem.SetInteractable(true);
 
-        if (ability is HunkerDownAbility)
+        if (ability is not ITileReachQuery)
         {
             targetingSystem.Cancel();
             AbilityTarget self = new AbilityTarget
@@ -113,7 +124,11 @@ public class PlayerController : IUnitController
 
     public void OnMovePressed()
     {
-        if (currentUnit == null || IsBusy || currentUnit.HasMoved || currentUnit.IsTurnComplete)
+        if (currentUnit == null ||
+            IsBusy ||
+            currentUnit.HasMoved ||
+            currentUnit.IsTurnComplete ||
+            currentUnit.RemainingActionPoints < 1)
         {
             return;
         }
@@ -127,7 +142,11 @@ public class PlayerController : IUnitController
 
     public void OnAttackPressed()
     {
-        if (currentUnit == null || IsBusy || currentUnit.HasAttacked || currentUnit.IsTurnComplete)
+        if (currentUnit == null ||
+            IsBusy ||
+            currentUnit.HasAttacked ||
+            currentUnit.IsTurnComplete ||
+            currentUnit.RemainingActionPoints < currentUnit.WeaponActionPointCost)
         {
             return;
         }
@@ -218,18 +237,30 @@ public class PlayerController : IUnitController
         commandProcessor.TryExecute(new EndTurnCommand(currentUnit));
     }
 
-    public void SetBusy(bool busy)
+    public void HandleMovementStarted(Unit unit)
     {
-        IsBusy = busy;
-        targetingSystem.SetInteractable(!busy && currentUnit != null);
+        if (unit == null || (unit.Team != Team.Player && !unit.IsControlled))
+        {
+            return;
+        }
+
+        movingUnits.Add(unit);
+        if (currentUnit == unit)
+        {
+            targetingSystem.SetInteractable(false);
+        }
     }
 
     public void HandleMovementFinished(Unit unit)
     {
-        SetBusy(false);
+        if (unit != null)
+        {
+            movingUnits.Remove(unit);
+        }
 
         if (currentUnit == unit)
         {
+            targetingSystem.SetInteractable(true);
             ActiveUnitChanged?.Invoke(currentUnit);
         }
     }

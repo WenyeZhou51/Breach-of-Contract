@@ -12,11 +12,14 @@ public class Visualiser : MonoBehaviour
     [Header("Arcane Surface (floors, obstacles, units)")]
     [SerializeField] private ArcaneSurfaceSettings arcaneSurface = new ArcaneSurfaceSettings();
 
-    [Header("Player unit animation")]
+    [Header("Player unit animation — tune walk speed, clip rate, hit/shoot/ragdoll timing here")]
     [SerializeField] private UnitAnimationSettings playerAnimation = UnitAnimationSettings.CreatePlayer();
 
-    [Header("Enemy unit animation")]
+    [Header("Enemy unit animation — same knobs for enemies; retune while playing")]
     [SerializeField] private UnitAnimationSettings enemyAnimation = UnitAnimationSettings.CreateEnemy();
+
+    [Header("Explosion — flash, then smoke; popups/death land during smoke")]
+    [SerializeField] private ExplosionPresentationSettings explosion = ExplosionPresentationSettings.CreateDefault();
 
     private GridRegistry gridRegistry;
     private GridCoordinateSystem gridCoordinateSystem;
@@ -27,6 +30,8 @@ public class Visualiser : MonoBehaviour
     public UnitAnimationSettings PlayerAnimation => playerAnimation;
 
     public UnitAnimationSettings EnemyAnimation => enemyAnimation;
+
+    public ExplosionPresentationSettings Explosion => explosion;
 
     public UnitAnimationSettings AnimationFor(Team unitTeam)
     {

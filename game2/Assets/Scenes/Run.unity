@@ -295,7 +295,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f3fef774e6df8247a65d9c2b61f3ad5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObstacleVisualiser
-  obstacleTilemap: {fileID: 264399219}
 --- !u!114 &191020124
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -308,7 +307,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0879d192c9cbcc640b4d453edfd6fb13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloorVisualiser
-  floorTilemap: {fileID: 1802495354}
 --- !u!114 &191020125
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -333,8 +331,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd537bd03873e1246a370e1f36897726, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PreviewVisualiser
-  previewTilemap: {fileID: 587305818}
-  highlightTile: {fileID: 11400000, guid: d979d6c3dd28b1c4aa9faafeba359e26, type: 2}
 --- !u!114 &191020127
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -359,9 +355,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8600ba3f218fbbf49af8a30b979c33e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FogOfWarVisualiser
-  fogTilemap: {fileID: 949730176}
-  hiddenFogTile: {fileID: 11400000, guid: 46cea69a12d7b804398b77f44bc7eb7d, type: 2}
-  exploredFogTile: {fileID: 11400000, guid: 4ad87e0dd1739894494ee47d2fb6b2de, type: 2}
 --- !u!4 &191020130
 Transform:
   m_ObjectHideFlags: 0
@@ -389,7 +382,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9cd23f83fd02204182bd34a39b3102c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RememberedObstacleVisualiser
-  rememberedObstacleTilemap: {fileID: 1017504342}
 --- !u!114 &191020132
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -420,6 +412,98 @@ MonoBehaviour:
   rememberedObstacleVisualiser: {fileID: 191020131}
   unitVisualiser: {fileID: 191020132}
   team: 0
+  arcaneSurface:
+    albedoLift: 0.03
+    albedoGamma: 1.45
+    colorSteps: 8
+    shadowTint: {r: 0.44, g: 0.48, b: 0.78, a: 1}
+    lightTint: {r: 1.04, g: 1.01, b: 0.95, a: 1}
+    shadowStrength: 0.5
+    midStrength: 0.22
+    ambientColor: {r: 0.42, g: 0.5, b: 0.72, a: 1}
+    ambientStrength: 0.18
+    bandSoftness: 0.045
+    bandSplit: 0.5
+    terminatorBreakup: 0.22
+    terminatorScale: 1.4
+    rimColor: {r: 0.46, g: 0.86, b: 0.96, a: 1}
+    rimPower: 3
+    rimStrength: 0.75
+    lightColorInfluence: 0.25
+  playerAnimation:
+    idle: {fileID: 0}
+    walk: {fileID: 0}
+    shoot: {fileID: 0}
+    hunker: {fileID: 0}
+    hit: {fileID: 0}
+    death: {fileID: 0}
+    kick: {fileID: 0}
+    throwClip: {fileID: 0}
+    grapple: {fileID: 0}
+    melee: {fileID: 0}
+    moveSpeed: 9
+    walkPlaybackSpeed: 1
+    idlePlaybackSpeed: 1
+    locomotionFadeSeconds: 0.14
+    hitDelaySeconds: 0
+    hitPlaybackSpeed: 1.5
+    impactFeedbackDelaySeconds: 0.4
+    shootWindupSeconds: 0.25
+    shootPlaybackSpeed: 1
+    deathPlaybackSpeed: 1
+    ragdollDelaySeconds: 0.5
+    ragdollSeconds: 1
+    kickPlaybackSpeed: 2
+    throwPlaybackSpeed: 1
+    grapplePlaybackSpeed: 2
+    meleePlaybackSpeed: 1
+    hunkerPlaybackSpeed: 1
+    kickWindupSeconds: 0.3
+    grappleWindupSeconds: 0.3
+    throwWindupSeconds: 0.2
+    throwArcSeconds: 0.38
+    meleeWindupSeconds: 0.2
+    actionFadeSeconds: 0.08
+    minActionSeconds: 0.4
+  enemyAnimation:
+    idle: {fileID: 0}
+    walk: {fileID: 0}
+    shoot: {fileID: 0}
+    hunker: {fileID: 0}
+    hit: {fileID: 0}
+    death: {fileID: 0}
+    kick: {fileID: 0}
+    throwClip: {fileID: 0}
+    grapple: {fileID: 0}
+    melee: {fileID: 0}
+    moveSpeed: 8
+    walkPlaybackSpeed: 1
+    idlePlaybackSpeed: 1
+    locomotionFadeSeconds: 0.14
+    hitDelaySeconds: 0
+    hitPlaybackSpeed: 1.5
+    impactFeedbackDelaySeconds: 0.4
+    shootWindupSeconds: 0.25
+    shootPlaybackSpeed: 1
+    deathPlaybackSpeed: 1
+    ragdollDelaySeconds: 0.5
+    ragdollSeconds: 1
+    kickPlaybackSpeed: 1
+    throwPlaybackSpeed: 1
+    grapplePlaybackSpeed: 1
+    meleePlaybackSpeed: 1
+    hunkerPlaybackSpeed: 1
+    kickWindupSeconds: 0.2
+    grappleWindupSeconds: 0.2
+    throwWindupSeconds: 0.2
+    throwArcSeconds: 0.38
+    meleeWindupSeconds: 0.1
+    actionFadeSeconds: 0.08
+    minActionSeconds: 0.4
+  explosion:
+    flashSeconds: 0.22
+    smokeSeconds: 0.75
+    feedbackDelaySeconds: 0.4
 --- !u!1 &202849292
 GameObject:
   m_ObjectHideFlags: 0
@@ -1031,11 +1115,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f19830a9002acc149a1ddb72d914b799, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RunManager
+  m_EditorClassIdentifier: Assembly-CSharp::SimulationBootstrapper
   tileWidth: 2
   tileHeight: 0.5
   tileCenterOffset: {x: 0, y: 0, z: 0}
-  maxRosterSize: 4
   progressionDefinition: {fileID: 11400000, guid: f8f83f49cbfad2746ba9663dbbc13e71, type: 2}
   movementManager: {fileID: 302949320}
   visualiser: {fileID: 191020133}
@@ -1050,13 +1133,7 @@ MonoBehaviour:
   chunkSelectionUI: {fileID: 1940176751}
   rewardUI: {fileID: 1262266017}
   chunkLibrary: {fileID: 11400000, guid: 8d8b1c4c92fc045478d09519ddf99ead, type: 2}
-  unitClassLibrary: {fileID: 11400000, guid: b305ce94a42294f4f93c8420efbfcfd1, type: 2}
   perkLibrary: {fileID: 11400000, guid: 7ade630361ae2824dac5c511362d62d5, type: 2}
-  skipRosterSelection: 1
-  defaultOperatorDefinition: {fileID: 11400000, guid: 7e4c1a2b8d9346f0a1c2d3e4f5061728, type: 2}
-  defaultRosterSize: 3
-  startingBootEquipment: {fileID: 11400000, guid: 5d9f3b02c8e1507f0b2d4e6f8091a3c3, type: 2}
-  startingGrenadeConsumable: {fileID: 11400000, guid: 6e0a4c13d9f261801c3e5f7092a4b4d4, type: 2}
 --- !u!114 &302949320
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1687,6 +1764,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveSpeed: 10
   scrollFactor: 1
+  pitch: 30
+  yaw: 45
+  rotateSpeed: 360
+  rigDistance: 48
+  minOrthoSize: 4
+  maxOrthoSize: 22
+  defaultOrthoSize: 10
+  defaultTilesInView: 10
 --- !u!1 &579081512
 GameObject:
   m_ObjectHideFlags: 0

@@ -6,7 +6,9 @@ public class EnemyDecisionContext
         AbilityValidator abilityValidator,
         GridGeometry gridGeometry,
         LOSSystem losSystem,
-        HunkerSystem hunkerSystem)
+        HunkerSystem hunkerSystem,
+        CombatResolver combatResolver,
+        TileEffectSystem tileEffectSystem)
     {
         UnitRegistry = unitRegistry;
         MovementSystem = movementSystem;
@@ -14,6 +16,8 @@ public class EnemyDecisionContext
         GridGeometry = gridGeometry;
         LosSystem = losSystem;
         HunkerSystem = hunkerSystem;
+        CombatResolver = combatResolver;
+        TileEffectSystem = tileEffectSystem;
     }
 
     public UnitRegistry UnitRegistry { get; }
@@ -22,4 +26,6 @@ public class EnemyDecisionContext
     public GridGeometry GridGeometry { get; }
     public LOSSystem LosSystem { get; }
     public HunkerSystem HunkerSystem { get; }
+    public CombatResolver CombatResolver { get; }
+    public TileEffectSystem TileEffectSystem { get; }
 }

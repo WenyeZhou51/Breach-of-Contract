@@ -17,6 +17,8 @@ public sealed class UnitAnimationSettings
     public AnimationClip death;
     public AnimationClip kick;
     public AnimationClip throwClip;
+    public AnimationClip grapple;
+    public AnimationClip melee;
 
     [Header("Locomotion")]
     [Range(0.4f, 20f)]
@@ -63,7 +65,29 @@ public sealed class UnitAnimationSettings
     [Header("Other actions")]
     [Range(0.1f, 4f)] public float kickPlaybackSpeed = 1f;
     [Range(0.1f, 4f)] public float throwPlaybackSpeed = 1f;
+    [Range(0.1f, 4f)] public float grapplePlaybackSpeed = 1f;
+    [Range(0.1f, 4f)] public float meleePlaybackSpeed = 1f;
     [Range(0.1f, 4f)] public float hunkerPlaybackSpeed = 1f;
+
+    [Range(0f, 2f)]
+    [Tooltip("Time from the kick clip starting until knockback, hit, and leftover damage land.")]
+    public float kickWindupSeconds = 0.2f;
+
+    [Range(0f, 2f)]
+    [Tooltip("Time from the grapple clip starting until the pull lands.")]
+    public float grappleWindupSeconds = 0.2f;
+
+    [Range(0f, 2f)]
+    [Tooltip("Time from the throw clip starting until the grenade leaves the hand.")]
+    public float throwWindupSeconds = 0.2f;
+
+    [Range(0.1f, 1.5f)]
+    [Tooltip("Flight time of the grenade arc after it leaves the hand.")]
+    public float throwArcSeconds = 0.38f;
+
+    [Range(0f, 2f)]
+    [Tooltip("Time from the melee clip starting until the hit lands.")]
+    public float meleeWindupSeconds = 0.2f;
 
     [Range(0.04f, 0.6f)] public float actionFadeSeconds = 0.08f;
 
@@ -83,7 +107,8 @@ public sealed class UnitAnimationSettings
     {
         return new UnitAnimationSettings
         {
-            moveSpeed = 5.46f
+            moveSpeed = 5.46f,
+            meleeWindupSeconds = 0.1f
         };
     }
 
@@ -98,7 +123,9 @@ public sealed class UnitAnimationSettings
             Hit = hit != null ? hit : loaded.Hit,
             Death = death != null ? death : loaded.Death,
             Kick = kick != null ? kick : loaded.Kick,
-            Throw = throwClip != null ? throwClip : loaded.Throw
+            Throw = throwClip != null ? throwClip : loaded.Throw,
+            Grapple = grapple != null ? grapple : loaded.Grapple,
+            Melee = melee != null ? melee : loaded.Melee
         };
     }
 }

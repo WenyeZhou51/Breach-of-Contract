@@ -7,4 +7,5 @@ public struct AttackTargetPreviewData : IPreviewData
     public int MinDamage;
     public int MaxDamage;
     public bool Immune;
+    public bool IsCrit;
 }

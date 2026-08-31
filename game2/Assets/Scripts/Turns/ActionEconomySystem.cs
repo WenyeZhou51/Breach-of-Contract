@@ -14,9 +14,21 @@ public class ActionEconomySystem
             return;
         }
 
-        if (ability.Category == AbilityCategory.Attack && turnSystem.CurrentUnit == user)
+        user.SpendActionPoints(AbilityValidator.GetActionPointCost(user, ability));
+
+        if (ability.Category == AbilityCategory.Attack && ShouldEndTurn(user, ability))
         {
             turnSystem.FinishUnit(user);
         }
+    }
+
+    private static bool ShouldEndTurn(Unit user, Ability ability)
+    {
+        if (ability is AttackAbility)
+        {
+            return user.EquippedWeapon == null || user.EquippedWeapon.EndsTurn;
+        }
+
+        return true;
     }
 }

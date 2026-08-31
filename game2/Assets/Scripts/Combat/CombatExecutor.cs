@@ -14,10 +14,16 @@ public class CombatExecutor
         this.combatResolver = combatResolver;
     }
 
-    public void ExecuteAttack(Unit user, AbilityTarget target)
+    public AttackResult ExecuteAttack(Unit user, AbilityTarget target)
     {
+        if (user != null)
+        {
+            user.FaceToward(target.GridPos);
+        }
+
         AttackResult attackResult = combatResolver.ResolveAttack(user, target);
         AttackResolved?.Invoke(user, target, attackResult);
         damageSystem.ApplyDamage(attackResult);
+        return attackResult;
     }
 }

@@ -11,9 +11,16 @@ public class UnitView : MonoBehaviour, ISelectable
     private UnitAnimationDriver animationDriver;
     private UnitAnimationSettings animationSettings;
     private HealthPipView healthPips;
+    private StunStarsView stunStars;
+    private BurningView burningView;
     private CapsuleCollider bodyCollider;
     private Transform muzzle;
     private Coroutine hitDelayRoutine;
+    private Coroutine faceRoutine;
+    private float impactDelayOverride;
+    private bool hasImpactDelayOverride;
+    private bool clearImpactDelayOverride;
+    private AudioClip runClip;
 
     public UnitAnimationSettings AnimationSettings => animationSettings;
 
@@ -75,6 +82,7 @@ public class UnitView : MonoBehaviour, ISelectable
     {
         this.unit = unit;
         ApplyTeamTint();
+        ApplyHeldWeapon();
 
         if (healthPips == null)
         {
@@ -83,6 +91,19 @@ public class UnitView : MonoBehaviour, ISelectable
 
         healthPips.Bind(unit, 3.23f, ImpactFeedbackDelay);
         SetHunkered(unit != null && unit.IsHunkered);
+        SetStunned(unit != null && unit.IsStunned, 0f);
+        SetBurning(unit != null && unit.IsBurning);
+        ApplySimFacing();
+    }
+
+    public void ApplySimFacing()
+    {
+        if (unit == null || gridCoordinateSystem == null)
+        {
+            return;
+        }
+
+        FaceGrid(unit.GridPos + unit.Facing);
     }
 
     public IEnumerator MoveTo(Vector3 targetPos, float speed = 5f)
@@ -107,9 +128,15 @@ public class UnitView : MonoBehaviour, ISelectable
         }
     }
 
+    public void SetRunClip(AudioClip clip)
+    {
+        runClip = clip;
+    }
+
     public void SetMoving(bool moving)
     {
         animationDriver?.SetMoving(moving);
+        PresentationAudio.SetLooping(this, runClip, moving);
     }
 
     private Coroutine slideRoutine;
@@ -121,19 +148,44 @@ public class UnitView : MonoBehaviour, ISelectable
             StopCoroutine(slideRoutine);
         }
 
-        slideRoutine = StartCoroutine(SlideRoutine(gridCoordinateSystem.GridToWorld(gridPos)));
+        slideRoutine = StartCoroutine(SlideRoutine(
+            gridCoordinateSystem.GridToWorld(gridPos),
+            PeekImpactDelayOverride()));
     }
 
     public void PlayFallAndDestroy(Vector3Int voidPos)
     {
+        SetMoving(false);
+        stunStars?.Hide();
         StopAllCoroutines();
         StartCoroutine(FallAndDestroy(voidPos));
     }
 
     // Hit plays when the first round leaves the barrel (~shootWindupSeconds).
     // Ragdoll starts after the burst so the death clip cannot eat the hit.
-    public float ImpactFeedbackDelay =>
-        animationSettings != null ? animationSettings.impactFeedbackDelaySeconds : 0.4f;
+    public float ImpactFeedbackDelay => ResolveImpactFeedbackDelay();
+
+    public void SetImpactDelayOverride(float seconds)
+    {
+        impactDelayOverride = Mathf.Max(0f, seconds);
+        hasImpactDelayOverride = true;
+        clearImpactDelayOverride = true;
+    }
+
+    public float ResolveImpactFeedbackDelay()
+    {
+        if (hasImpactDelayOverride)
+        {
+            return impactDelayOverride;
+        }
+
+        return animationSettings != null ? animationSettings.impactFeedbackDelaySeconds : 0.4f;
+    }
+
+    private float PeekImpactDelayOverride()
+    {
+        return hasImpactDelayOverride ? impactDelayOverride : 0f;
+    }
 
     private float RagdollDelaySeconds =>
         animationSettings != null ? animationSettings.ragdollDelaySeconds : 0.5f;
@@ -143,7 +195,6 @@ public class UnitView : MonoBehaviour, ISelectable
 
     public void PlayDeathAndDestroy()
     {
-        StopAllCoroutines();
         StartCoroutine(DeathAndDestroy());
     }
 
@@ -152,12 +203,127 @@ public class UnitView : MonoBehaviour, ISelectable
         animationDriver?.SetHunkered(value);
     }
 
+    public void SetStunned(bool value)
+    {
+        SetStunned(value, value ? ResolveImpactFeedbackDelay() : 0f);
+    }
+
+    public void SetStunned(bool value, float delay)
+    {
+        if (stunStars == null)
+        {
+            stunStars = gameObject.AddComponent<StunStarsView>();
+        }
+
+        if (value)
+        {
+            stunStars.Show(delay);
+            return;
+        }
+
+        stunStars.Hide();
+    }
+
+    public void SetBurning(bool value)
+    {
+        if (burningView == null)
+        {
+            burningView = gameObject.AddComponent<BurningView>();
+        }
+
+        if (value)
+        {
+            burningView.Show();
+            return;
+        }
+
+        burningView.Hide();
+    }
+
     public void SetSelection(bool value)
     {
         if (selectionRing != null)
         {
             selectionRing.SetActive(value);
         }
+
+        ApplySelectionOutline(value);
+    }
+
+    private void ApplySelectionOutline(bool enabled)
+    {
+        Material outline = PresentationMaterials.SelectionOutline();
+        Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            Renderer renderer = renderers[i];
+            if (ShouldSkipOutline(renderer))
+            {
+                continue;
+            }
+
+            Material[] materials = renderer.sharedMaterials;
+            int outlineIndex = IndexOfOutline(materials, outline);
+            if (enabled && outlineIndex < 0)
+            {
+                Material[] next = new Material[materials.Length + 1];
+                for (int m = 0; m < materials.Length; m++)
+                {
+                    next[m] = materials[m];
+                }
+
+                next[next.Length - 1] = outline;
+                renderer.sharedMaterials = next;
+            }
+            else if (!enabled && outlineIndex >= 0)
+            {
+                Material[] next = new Material[materials.Length - 1];
+                int write = 0;
+                for (int m = 0; m < materials.Length; m++)
+                {
+                    if (m != outlineIndex)
+                    {
+                        next[write++] = materials[m];
+                    }
+                }
+
+                renderer.sharedMaterials = next;
+            }
+        }
+    }
+
+    private static bool ShouldSkipOutline(Renderer renderer)
+    {
+        if (renderer == null || renderer is SpriteRenderer)
+        {
+            return true;
+        }
+
+        string name = renderer.gameObject.name;
+        return name == "GroundShadow" ||
+               name == "SelectionRing" ||
+               name.StartsWith("HealthPips") ||
+               name.StartsWith("Pip_") ||
+               name.StartsWith("StunStar") ||
+               name == "FallingPip";
+    }
+
+    private static int IndexOfOutline(Material[] materials, Material outline)
+    {
+        if (materials == null || outline == null)
+        {
+            return -1;
+        }
+
+        for (int i = 0; i < materials.Length; i++)
+        {
+            if (materials[i] == outline)
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     public void SetVisible(bool value)
@@ -167,10 +333,55 @@ public class UnitView : MonoBehaviour, ISelectable
 
     public void FaceWorld(Vector3 worldPos)
     {
+        if (faceRoutine != null)
+        {
+            StopCoroutine(faceRoutine);
+            faceRoutine = null;
+        }
+
         if (TryFacingTo(worldPos, out Quaternion facing))
         {
             modelRoot.rotation = facing;
         }
+    }
+
+    public Coroutine TurnToWorld(Vector3 worldPos, float seconds)
+    {
+        if (!TryFacingTo(worldPos, out Quaternion facing) || modelRoot == null)
+        {
+            return null;
+        }
+
+        if (faceRoutine != null)
+        {
+            StopCoroutine(faceRoutine);
+        }
+
+        faceRoutine = StartCoroutine(TurnToWorldRoutine(facing, seconds));
+        return faceRoutine;
+    }
+
+    private IEnumerator TurnToWorldRoutine(Quaternion facing, float seconds)
+    {
+        if (seconds <= 0.001f)
+        {
+            modelRoot.rotation = facing;
+            faceRoutine = null;
+            yield break;
+        }
+
+        Quaternion from = modelRoot.rotation;
+        float elapsed = 0f;
+        while (elapsed < seconds)
+        {
+            elapsed += Time.deltaTime;
+            float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / seconds));
+            modelRoot.rotation = Quaternion.Slerp(from, facing, u);
+            yield return null;
+        }
+
+        modelRoot.rotation = facing;
+        faceRoutine = null;
     }
 
     private bool TryFacingTo(Vector3 worldPos, out Quaternion facing)
@@ -232,6 +443,16 @@ public class UnitView : MonoBehaviour, ISelectable
         animationDriver?.PlayThrow();
     }
 
+    public void PlayGrapple()
+    {
+        animationDriver?.PlayGrapple();
+    }
+
+    public void PlayMelee()
+    {
+        animationDriver?.PlayMelee();
+    }
+
     public Vector3 GetMuzzleWorld()
     {
         if (muzzle != null)
@@ -247,10 +468,14 @@ public class UnitView : MonoBehaviour, ISelectable
         return unit;
     }
 
-    private IEnumerator SlideRoutine(Vector3 targetPos)
+    private IEnumerator SlideRoutine(Vector3 targetPos, float delay)
     {
+        if (delay > 0f)
+        {
+            yield return new WaitForSeconds(delay);
+        }
+
         FaceWorld(targetPos);
-        animationDriver?.PlayHit();
         float duration = 0.18f;
         float elapsed = 0f;
         Vector3 start = transform.position;
@@ -267,6 +492,12 @@ public class UnitView : MonoBehaviour, ISelectable
 
     private IEnumerator FallAndDestroy(Vector3Int voidPos)
     {
+        float delay = PeekImpactDelayOverride();
+        if (delay > 0f)
+        {
+            yield return new WaitForSeconds(delay);
+        }
+
         Vector3 voidWorld = gridCoordinateSystem.GridToWorld(voidPos);
         Vector3 slideTarget = new Vector3(voidWorld.x, transform.position.y, voidWorld.z);
         FaceWorld(slideTarget);
@@ -297,7 +528,13 @@ public class UnitView : MonoBehaviour, ISelectable
 
     private IEnumerator DeathAndDestroy()
     {
-        yield return new WaitForSeconds(RagdollDelaySeconds);
+        float delay = RagdollDelaySeconds;
+        if (hasImpactDelayOverride)
+        {
+            delay = Mathf.Max(delay, impactDelayOverride);
+        }
+
+        yield return new WaitForSeconds(delay);
         EnableRagdoll();
         yield return new WaitForSeconds(RagdollSeconds);
         Destroy(gameObject);
@@ -305,6 +542,12 @@ public class UnitView : MonoBehaviour, ISelectable
 
     private void EnableRagdoll()
     {
+        if (faceRoutine != null)
+        {
+            StopCoroutine(faceRoutine);
+            faceRoutine = null;
+        }
+
         if (animationDriver != null)
         {
             animationDriver.enabled = false;
@@ -332,6 +575,7 @@ public class UnitView : MonoBehaviour, ISelectable
         }
 
         healthPips?.Hide();
+        stunStars?.Hide();
         EnsureRagdollGround();
 
         Transform hips = FindBone(modelRoot, "Hips");
@@ -470,6 +714,18 @@ public class UnitView : MonoBehaviour, ISelectable
         BoxCollider box = ragdollGround.AddComponent<BoxCollider>();
         box.size = new Vector3(400f, 0.2f, 400f);
         ragdollGround.transform.position = new Vector3(0f, -0.1f, 0f);
+    }
+
+    private void LateUpdate()
+    {
+        if (!clearImpactDelayOverride)
+        {
+            return;
+        }
+
+        clearImpactDelayOverride = false;
+        hasImpactDelayOverride = false;
+        impactDelayOverride = 0f;
     }
 
     private void ApplyTeamTint()
@@ -639,6 +895,27 @@ public class UnitView : MonoBehaviour, ISelectable
         muzzle = new GameObject("Muzzle").transform;
         muzzle.SetParent(weapon.transform, false);
         muzzle.localPosition = new Vector3(0f, 0f, 0.5f);
+    }
+
+    private void ApplyHeldWeapon()
+    {
+        if (muzzle == null || muzzle.parent == null || unit == null || unit.EquippedWeapon == null)
+        {
+            return;
+        }
+
+        if (!unit.EquippedWeapon.IsMelee)
+        {
+            return;
+        }
+
+        Transform weapon = muzzle.parent;
+        weapon.localScale = new Vector3(0.05f, 0.05f, 0.55f);
+        MeshRenderer renderer = weapon.GetComponent<MeshRenderer>();
+        if (renderer != null)
+        {
+            renderer.material = PresentationMaterials.CreateStylised(new Color(0.18f, 0.12f, 0.08f, 1f));
+        }
     }
 
     private static Transform FindBone(Transform root, string name)

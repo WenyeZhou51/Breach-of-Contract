@@ -14,6 +14,6 @@ public class ObstacleDefinition : ScriptableObject
     public bool destructible;
 
     public bool explosive;
-    public int explosionDamage = 3;
+    public int explosionDamage = 4;
     public int explosionRadius = 1;
 }

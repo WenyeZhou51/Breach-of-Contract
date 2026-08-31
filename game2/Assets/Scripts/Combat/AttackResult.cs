@@ -7,5 +7,7 @@ public struct AttackResult
     public float DefBonus;
     public bool Hit;
     public bool Immune;
+    public bool IsCrit;
+    public bool IgnoresArmor;
     public int FinalDamage;
 }

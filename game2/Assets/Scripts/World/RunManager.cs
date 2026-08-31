@@ -2,45 +2,54 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Owns one contract's fight inside the Run scene: load the contracted map,
+/// place the squad, start combat, then hand the outcome to the campaign.
+/// </summary>
 public class RunManager
 {
     private readonly GameStateManager gameStateManager;
-    private readonly RunGenerator runGenerator;
+    private readonly ContractFightGenerator contractFightGenerator;
     private readonly MapGenerator mapGenerator;
     private readonly GridRegistry gridRegistry;
     private readonly ChunkManager chunkManager;
     private readonly UnitManager unitManager;
-    private readonly PlayerRoster playerRoster;
     private readonly CombatManager combatManager;
-    private readonly RewardManager rewardManager;
+    private readonly ContractResolutionManager contractResolutionManager;
 
     public event Action<ChunkNode> OnFightMapLoaded;
 
     public RunManager(
         GameStateManager gameStateManager,
-        RunGenerator runGenerator,
+        ContractFightGenerator contractFightGenerator,
         MapGenerator mapGenerator,
         GridRegistry gridRegistry,
         ChunkManager chunkManager,
         UnitManager unitManager,
-        PlayerRoster playerRoster,
         CombatManager combatManager,
-        RewardManager rewardManager)
+        ContractResolutionManager contractResolutionManager)
     {
         this.gameStateManager = gameStateManager;
-        this.runGenerator = runGenerator;
+        this.contractFightGenerator = contractFightGenerator;
         this.mapGenerator = mapGenerator;
         this.gridRegistry = gridRegistry;
         this.chunkManager = chunkManager;
         this.unitManager = unitManager;
-        this.playerRoster = playerRoster;
         this.combatManager = combatManager;
-        this.rewardManager = rewardManager;
+        this.contractResolutionManager = contractResolutionManager;
     }
 
-    public void StartRun(IReadOnlyList<UnitSpawnData> roster)
+    public void StartContract(ContractDefinition contract, IReadOnlyList<UnitSpawnData> roster)
     {
-        ChunkNode fight = LoadNewFight();
+        ChunkNode fight = contractFightGenerator.GenerateFight(contract);
+        if (fight == null)
+        {
+            return;
+        }
+
+        chunkManager.LoadIsolatedMap(fight);
+        OnFightMapLoaded?.Invoke(fight);
+
         List<Vector3Int> spawns = mapGenerator.FindPlayerSpawnPositions(gridRegistry, fight, roster.Count);
         unitManager.SpawnStartingRoster(roster, spawns);
 
@@ -48,37 +57,8 @@ public class RunManager
         gameStateManager.ChangeState(GameState.Combat);
     }
 
-    public void OnCombatComplete()
+    public void OnCombatComplete(bool victory)
     {
-        gameStateManager.ChangeState(GameState.Reward);
-        rewardManager.StartReward();
-    }
-
-    public void OnRewardComplete()
-    {
-        StartNextFight();
-    }
-
-    private void StartNextFight()
-    {
-        foreach (Unit unit in playerRoster.Roster)
-        {
-            unitManager.DetachFromGrid(unit);
-        }
-
-        ChunkNode fight = LoadNewFight();
-        List<Vector3Int> spawns = mapGenerator.FindPlayerSpawnPositions(gridRegistry, fight, playerRoster.Roster.Count);
-        unitManager.RelocateRoster(playerRoster.Roster, spawns);
-
-        combatManager.StartCombat(fight);
-        gameStateManager.ChangeState(GameState.Combat);
-    }
-
-    private ChunkNode LoadNewFight()
-    {
-        ChunkNode fight = runGenerator.GenerateFight();
-        chunkManager.LoadIsolatedMap(fight);
-        OnFightMapLoaded?.Invoke(fight);
-        return fight;
+        contractResolutionManager.Resolve(victory);
     }
 }

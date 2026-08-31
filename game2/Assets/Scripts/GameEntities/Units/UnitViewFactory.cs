@@ -5,15 +5,18 @@ public class UnitViewFactory
     private readonly GridCoordinateSystem gridCoordinateSystem;
     private readonly UnitAnimationSettings playerAnimation;
     private readonly UnitAnimationSettings enemyAnimation;
+    private readonly PresentationAudioLibrary audio;
 
     public UnitViewFactory(
         GridCoordinateSystem gridCoordinateSystem,
         UnitAnimationSettings playerAnimation,
-        UnitAnimationSettings enemyAnimation)
+        UnitAnimationSettings enemyAnimation,
+        PresentationAudioLibrary audio)
     {
         this.gridCoordinateSystem = gridCoordinateSystem;
         this.playerAnimation = playerAnimation;
         this.enemyAnimation = enemyAnimation;
+        this.audio = audio;
     }
 
     public UnitView CreateUnitView(UnitDefinition definition)
@@ -26,7 +29,7 @@ public class UnitViewFactory
         UnitAnimationSettings animation = team == Team.Enemy ? enemyAnimation : playerAnimation;
         GameObject modelSource = UnitPresentationAssets.LoadModel(team);
         GameObject model;
-        if (modelSource != null)
+        if (HasRenderableMesh(modelSource))
         {
             model = Object.Instantiate(modelSource);
             model.name = "MixamoModel";
@@ -44,7 +47,19 @@ public class UnitViewFactory
             ? animation.ResolveClips(UnitPresentationAssets.LoadClips(team))
             : UnitPresentationAssets.LoadClips(team);
         view.AttachModel(model, clips, animation);
+        view.SetRunClip(audio != null ? audio.Run : null);
         return view;
+    }
+
+    private static bool HasRenderableMesh(GameObject source)
+    {
+        if (source == null)
+        {
+            return false;
+        }
+
+        return source.GetComponentInChildren<SkinnedMeshRenderer>(true) != null
+            || source.GetComponentInChildren<MeshRenderer>(true) != null;
     }
 
     private static GameObject CreatePlaceholder(Team team)

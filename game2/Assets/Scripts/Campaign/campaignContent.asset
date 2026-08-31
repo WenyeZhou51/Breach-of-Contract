@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca0100000000000000000000000000b9, type: 3}
+  m_Name: campaignContent
+  m_EditorClassIdentifier: Assembly-CSharp::CampaignContentLibrary
+  StartingUnitDefinition: {fileID: 11400000, guid: 7e4c1a2b8d9346f0a1c2d3e4f5061728, type: 2}
+  StartingRosterSize: 4
+  StartingGold: 40
+  StartingLoadout:
+  - {fileID: 11400000, guid: 5d9f3b02c8e1507f0b2d4e6f8091a3c3, type: 2}
+  - {fileID: 11400000, guid: 6e0a4c13d9f261801c3e5f7092a4b4d4, type: 2}
+  - {fileID: 11400000, guid: 833c4d5e6f708192a3b4c5d6e7f8091a, type: 2}
+  - {fileID: 11400000, guid: 844d5e6f708192a3b4c5d6e7f8091a2b, type: 2}
+  Quirks: {fileID: 11400000, guid: ca0100000000000000000000000000a5, type: 2}
+  Shop: {fileID: 11400000, guid: ca0100000000000000000000000000d2, type: 2}
+  Contracts: {fileID: 11400000, guid: ca0100000000000000000000000000d4, type: 2}
+  Settings: {fileID: 11400000, guid: ca0100000000000000000000000000d1, type: 2}

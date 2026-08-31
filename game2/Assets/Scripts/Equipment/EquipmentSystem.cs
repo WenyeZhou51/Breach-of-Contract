@@ -19,7 +19,6 @@ public class EquipmentSystem
 
         ApplyList(spawnData.Augmentations, def => AttachAugmentation(unit, def));
         ApplyList(spawnData.Equipments, def => Equip(unit, def));
-        ApplyList(spawnData.Consumables, def => AddConsumable(unit, def));
 
         unit.RebuildAbilities();
         LoadoutChanged?.Invoke(unit);
@@ -37,9 +36,13 @@ public class EquipmentSystem
         LoadoutChanged?.Invoke(unit);
     }
 
-    public void AttachAugmentation(Unit unit, AugmentationDefinition definition)
+    public void AttachAugmentation(Unit unit, AugmentationDefinition definition, bool ignoreCapacity = false)
     {
-        if (unit == null || definition == null)
+        if (unit == null ||
+            definition == null ||
+            unit.Loadout == null ||
+            unit.Loadout.HasAugmentation(definition) ||
+            (!ignoreCapacity && !HasCapacity(unit)))
         {
             return;
         }
@@ -49,9 +52,13 @@ public class EquipmentSystem
         LoadoutChanged?.Invoke(unit);
     }
 
-    public Equipment Equip(Unit unit, EquipmentDefinition definition)
+    public Equipment Equip(Unit unit, EquipmentDefinition definition, bool ignoreCapacity = false)
     {
-        if (unit == null || definition == null)
+        if (unit == null ||
+            definition == null ||
+            unit.Loadout == null ||
+            unit.Loadout.HasEquipment(definition) ||
+            (!ignoreCapacity && !HasCapacity(unit)))
         {
             return null;
         }
@@ -82,6 +89,11 @@ public class EquipmentSystem
             return false;
         }
 
+        if (!HasCapacity(to))
+        {
+            return false;
+        }
+
         if (!Unequip(from, equipment))
         {
             return false;
@@ -93,41 +105,37 @@ public class EquipmentSystem
         return true;
     }
 
-    public Consumable AddConsumable(Unit unit, ConsumableDefinition definition)
+    public bool HasRemainingUse(Unit unit, AbilityDefinition abilityDefinition)
     {
-        if (unit == null || definition == null)
+        Equipment equipment = FindGranting(unit, abilityDefinition);
+        return equipment != null && equipment.HasRemainingUse;
+    }
+
+    public bool SpendUseGranting(Unit unit, AbilityDefinition abilityDefinition)
+    {
+        Equipment equipment = FindGranting(unit, abilityDefinition);
+        if (equipment == null || !equipment.SpendUse())
+        {
+            return false;
+        }
+
+        LoadoutChanged?.Invoke(unit);
+        return true;
+    }
+
+    public bool HasCapacity(Unit unit)
+    {
+        return unit != null && unit.UsedCapacity < unit.Capacity;
+    }
+
+    private static Equipment FindGranting(Unit unit, AbilityDefinition abilityDefinition)
+    {
+        if (unit == null || unit.Loadout == null || abilityDefinition == null)
         {
             return null;
         }
 
-        Consumable consumable = new Consumable(definition);
-        unit.Loadout.AddConsumable(consumable);
-        unit.RebuildAbilities();
-        LoadoutChanged?.Invoke(unit);
-        return consumable;
-    }
-
-    public bool ConsumeGranting(Unit unit, AbilityDefinition abilityDefinition)
-    {
-        if (unit == null || abilityDefinition == null)
-        {
-            return false;
-        }
-
-        Consumable consumable = unit.Loadout.FindConsumableGranting(abilityDefinition);
-        if (consumable == null || !consumable.ConsumeCharge())
-        {
-            return false;
-        }
-
-        if (consumable.Charges <= 0)
-        {
-            unit.Loadout.RemoveConsumable(consumable);
-        }
-
-        unit.RebuildAbilities();
-        LoadoutChanged?.Invoke(unit);
-        return true;
+        return unit.Loadout.FindEquipmentGranting(abilityDefinition);
     }
 
     private static void ApplyList<T>(IReadOnlyList<T> items, Action<T> apply)

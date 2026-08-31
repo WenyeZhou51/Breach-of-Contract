@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EncounterDefinition
   composition:
   - {fileID: 11400000, guid: 9480f5639149df24eab73189cb1e1ba6, type: 2}
-  - {fileID: 11400000, guid: 9480f5639149df24eab73189cb1e1ba6, type: 2}
   - {fileID: 11400000, guid: 9a6e3c4d0f156812c3e4f5061728394a, type: 2}
-  - {fileID: 11400000, guid: 9a6e3c4d0f156812c3e4f5061728394a, type: 2}
+  - {fileID: 11400000, guid: 7a3c91e2b4d64f08a1c5e9d2f6b08314, type: 2}
+  - {fileID: 11400000, guid: 8b4d02f3c5e75019b2d6f0e3a7c19425, type: 2}

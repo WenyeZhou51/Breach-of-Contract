@@ -8,15 +8,20 @@ Do not invent a parallel architecture. Extend the one that already exists.
 ================================================================================
 
 Breach of Contract is a Unity 6 (6000.4) 3D-isometric, turn-based tactical
-roguelike. Combat is played on a flat 8-direction grid with no gameplay height;
-the camera is an orthographic 3D isometric view of that plane. One run is a
-series of isolated fights. The player drafts a roster, then each fight loads a
-single chunk as its own map (not continuous with the last). After combat,
-rewards / level-ups, then the next isolated fight. Combat is cover- and
-fog-of-war-based.
+roguelike with two layers.
+
+MICRO is combat: a flat 8-direction grid with no gameplay height, viewed by an
+orthographic 3D isometric camera. One contract loads a single hand-painted
+chunk as its own map. Combat is cover- and fog-of-war-based.
+
+MACRO is the campaign: a persistent squad, a purse of gold, and a calendar.
+Between jobs the squad is in Cybercity, where it heals, buys gear, borrows or
+invests money, and takes the next contract. Winning a contract records what
+each character came home with — health and gear — and rolls
+for a Quirk. Losing wipes the campaign and returns to the main menu.
 
 The Unity project lives in game2/. Gameplay code lives in
-game2/Assets/Scripts/. Scenes: Bootstrap -> MainMenu -> Run.
+game2/Assets/Scripts/. Scenes: Bootstrap -> MainMenu -> Town <-> Run.
 
 This is a simulation-first game. World state is plain C# data. Unity
 MonoBehaviours are adapters for input, animation, tiles, and UI.
@@ -66,30 +71,39 @@ HARD RULES
 
 Definition
   ScriptableObject authored in the editor. Immutable content.
-  Examples: UnitDefinition, WeaponDefinition, AbilityDefinition,
+  Examples: UnitDefinition, WeaponDefinition (also an ItemDefinition so it
+  can sit in the shop), AbilityDefinition,
   ItemDefinition, AugmentationDefinition, EquipmentDefinition,
-  ConsumableDefinition, ChunkDefinition, EncounterDefinition, PerkDefinition,
-  FloorDefinition, ObstacleDefinition, ProgressionDefinition.
+  ChunkDefinition, EncounterDefinition, PerkDefinition,
+  FloorDefinition, ObstacleDefinition, ProgressionDefinition,
+  QuirkDefinition, ContractDefinition, ShopDefinition,
+  CampaignSettingsDefinition.
   New designer-tunable content = a new Definition, not hardcoded fields.
 
 Library
   ScriptableObject that holds a list of Definitions.
-  Examples: UnitClassLibrary, ChunkLibrary, TileLibrary, PerkLibrary.
+  Examples: UnitClassLibrary, ChunkLibrary, TileLibrary, PerkLibrary,
+  QuirkLibrary, ContractLibrary, CampaignContentLibrary (the single macro
+  content entry point PersistentBootstrapper serialises),
+  PresentationAudioLibrary (combat and Cybercity SFX clips).
 
 Instance
   Runtime copy of a Definition plus mutable state.
   Examples: ChunkInstance, ObstacleInstance, Weapon, Augmentation,
-  Equipment, Consumable (runtime wrappers).
+  Equipment (runtime wrappers).
 
 Data
   Plain data bag. No behaviour beyond simple accessors.
   Examples: TileData, RunData, UnitSpawnData, CoverData, UnitProgressionData,
-  PathPreviewData, AttackTargetPreviewData.
+  PathPreviewData, AttackTargetPreviewData, CampaignData, RosterMemberData,
+  LedgerEntryData, ContractResultData, QuirkAwardData, ExperienceGainData,
+  ChargeResult, ChargePreviewData.
 
 Registry
   In-memory store. Add / remove / query only.
   Examples: GridRegistry, UnitRegistry, UnitViewRegistry, VisionRegistry,
-  MemoryRegistry, ChunkRegistry, TurnRegistry, RunProgressionRegistry.
+  MemoryRegistry, ChunkRegistry, TurnRegistry, RunProgressionRegistry,
+  CampaignRegistry, TileEffectRegistry.
   If you need a lookup, add or extend a Registry. Do not hide lists inside
   a System or Manager.
 
@@ -99,24 +113,30 @@ System
   CoverSystem, LOSSystem, DamageSystem, TargetingSystem, ObjectiveSystem,
   PerkSystem, UnitProgressionSystem, EnemyIntentionSystem, EquipmentSystem,
   KnockbackSystem, AreaEffectSystem, ObstacleSystem, ExplosiveSystem,
-  HunkerSystem.
+  HunkerSystem, StunSystem, BurnSystem, ControlSystem, TileEffectSystem, DecoySystem,
+  QuirkSystem, TreatmentSystem, BankSystem,
+  ShopSystem, RosterLoadoutSystem, RosterSnapshotSystem, QuirkRollSystem,
+  ContractRewardSystem, ExperienceSystem, JobMarketSystem, ContractPrepSystem,
+  AugmentationSystem.
 
 Manager
   Sequences a phase or owns a Unity-only concern (coroutines, scene objects).
   Examples: RunManager, CombatManager, StagingManager, RewardManager,
   ChunkManager, ChunkSelectionManager, UnitManager, MovementManager,
-  MenuManager, GameStateManager.
+  MenuManager, GameStateManager, ContractResolutionManager.
   Managers orchestrate. They do not implement hit chance, pathfinding, LOS,
   or cover math. If a Manager starts growing rules, extract a System.
 
 Factory
   Builds domain objects from Definitions / spawn data.
-  Examples: AbilityFactory, UnitFactory, UnitViewFactory.
+  Examples: AbilityFactory, UnitFactory, UnitViewFactory, RosterMemberFactory
+  (RosterMemberData <-> UnitSpawnData), ChunkPreviewTextureFactory.
 
 Generator
   Produces run content before play.
   Examples: RunGenerator, MapGenerator, EncounterGenerator,
-  StartingRosterGenerator, UnitDataGenerator, LevelUpRewardGenerator.
+  StartingRosterGenerator, UnitDataGenerator, LevelUpRewardGenerator,
+  UnitNameGenerator, CampaignGenerator, ContractFightGenerator.
 
 Visualiser
   Renders one slice of world state. MonoBehaviour. Read-only.
@@ -124,12 +144,16 @@ Visualiser
   ObstacleVisualiser, RememberedObstacleVisualiser, UnitVisualiser,
   MovementVisualiser, PreviewVisualiser, SelectionVisualiser,
   MovementRangeVisualiser, AttackTargetVisualiser, DamagePopupVisualiser,
-  EnemyIntentionVisualiser, CombatVfxVisualiser, ObstacleOcclusionVisualiser.
+  EnemyIntentionVisualiser, CombatVfxVisualiser, TileEffectVisualiser,
+  ObstacleOcclusionVisualiser.
 
 View
   Scene object bound to one domain object.
-  Examples: UnitView, ChunkNodeView, PawnCardView, PawnPortraitView,
-  EnemyInspectView, TurnBannerView.
+  Examples: UnitView, StunStarsView, BurningView, ChunkNodeView, PawnCardView, PawnPortraitView,
+  EnemyInspectView, InspectPortraitView, TurnBannerView, TownHubView,
+  ContractOutcomeView, ContractPrepView, CombatDebugView, and the TownPanelView subclasses
+  (ContractPanelView, SquadPanelView, JobMarketPanelView, TreatmentPanelView,
+  BankPanelView, ShopPanelView).
 
 Controller
   Translates player intent into system calls. Not a MonoBehaviour unless
@@ -159,11 +183,30 @@ Ability
 
 Scenes
   Bootstrap.unity   PersistentBootstrapper (DontDestroyOnLoad).
-                    Creates GameStateManager + ApplicationFlowController,
-                    loads MainMenu.
+                    Owns everything that must survive a scene load:
+                    GameStateManager, CampaignRegistry, CampaignGenerator,
+                    RosterMemberFactory, RosterLoadoutSystem,
+                    RosterSnapshotSystem, TreatmentSystem, BankSystem,
+                    ShopSystem, QuirkRollSystem, ContractRewardSystem,
+                    ExperienceSystem, JobMarketSystem, ContractPrepSystem,
+                    ApplicationFlowController, PresentationAudioLibrary.
+                    Loads MainMenu.
   MainMenu.unity    MainMenuBootstrapper. UI calls ApplicationFlowController.
-                    StartNewGame() loads Run and sets LoadingRun.
-  Run.unity         SimulationBootstrapper. Builds the entire run graph.
+                    StartNewGame() generates the campaign and enters Town.
+  Town.unity        TownBootstrapper. Injects the macro services into
+                    TownHubView. No simulation is loaded here.
+  Run.unity         SimulationBootstrapper. Builds the entire combat graph
+                    for the selected contract.
+
+PersistentBootstrapper is the macro composition root.
+  It is the only singleton. Scene bootstrappers read
+  PersistentBootstrapper.Instance once in their own Start/Initialise and
+  inject what they need. Nothing else reaches for Instance.
+  All macro content hangs off one serialized CampaignContentLibrary
+  (settings, quirks, contracts, shop, starting squad and loadout).
+  Presentation SFX hangs off one serialized PresentationAudioLibrary
+  (shoot, kick, run, explode, money collect, money spent). Scene
+  bootstrappers inject it; Visualisers and Views play the clips.
 
 SimulationBootstrapper is the run composition root.
   InitialiseServices()
@@ -191,40 +234,133 @@ Events are the only cross-system notification mechanism.
 5. GAME FLOW (DO NOT BYPASS)
 ================================================================================
 
-GameState enum is the run phase machine. Active values:
+GameState enum is the phase machine for both layers. Active values:
 
   MainMenu
+  Town               -> Cybercity hub, no simulation loaded
   LoadingRun
-  SelectingRoster
   Combat             -> turn loop, click-to-move + attack
-  Reward             -> encounter XP / unallocated points / level-ups
-  Victory / Defeat
+  ContractComplete   -> victory screen: gold, quirks gained, squad health
+  Defeat             -> campaign over, back to main menu
 
-Staging and SelectingChunk still exist on the enum so leftover scene UI
-can hide itself. Do not transition to them. Do not rebuild the chunk graph
-or map-selection flow.
+SelectingRoster, Reward, Victory, Staging and SelectingChunk still exist on
+the enum so leftover scene UI can hide itself. Do not transition to them.
+Do not rebuild the chunk graph or map-selection flow.
 
-Roster selection is still in the project but skipped by default
-(SimulationBootstrapper.skipRosterSelection). Combat starts with a uniform
-Operator roster (HP 5, move 7, standard rifle range 5 / damage 1-2).
-Enemies use move 5 and enemy rifle damage 2-3.
-Player unit 1 starts with The Boot; player unit 2 starts with a frag grenade.
-Do not delete the roster screen; flip the flag when it comes back.
+MACRO LOOP — ApplicationFlowController is the only class that moves between
+scenes. Never call SceneManager.LoadScene from a View, Menu or Manager.
 
-RunManager is the only class that advances this loop after roster confirm:
+  StartNewGame
+    CampaignGenerator.GenerateCampaign -> CampaignRegistry.SetCampaign
+    -> EnterTown
+  EnterTown
+    state = Town, load Town.unity
+  StartContract(contract)
+    CampaignRegistry.SelectedContract = contract
+    ContractPrepSystem.EnsureDefaultSelection
+    state = LoadingRun, load Run.unity
+  CompleteContract
+    pay the advertised fee, RecordContractCompleted,
+    BankSystem.AdvanceDay (one contract = one day), EnterTown
+  ReturnToMainMenu
+    CampaignRegistry.Clear, state = MainMenu, load MainMenu.unity
 
-  StartRun
-    RunGenerator.GenerateFight, ChunkManager.LoadIsolatedMap,
-    spawn roster on player-side tiles, CombatManager.StartCombat,
-    state = Combat
-  OnCombatComplete
-    state = Reward
-  OnRewardComplete
-    detach roster from grid, load a new isolated fight map,
-    relocate roster, StartCombat, state = Combat
+CampaignData is the persistent bag (gold, day, roster, ledger, selected
+contract, last result). CampaignRegistry is the only thing that holds it and
+the only thing that mutates gold. Town panels never add gold directly — they
+call TreatmentSystem / BankSystem / ShopSystem.
+TownHubView plays MoneyCollect or MoneySpent when GoldChanged moves
+the purse. ContractOutcomeView plays MoneyCollect on the victory fee.
 
-Combat ends when ObjectiveSystem fires OnObjectiveCompleted
-(currently: all enemies dead). CombatManager does not poll.
+RosterMemberData is a character between contracts: definition, name, rolled
+stats, current health, weapon, equipment list, quirks.
+RosterMemberFactory converts RosterMemberData <-> UnitSpawnData. Unit and
+UnitSpawnData carry a RosterId so the squad can be matched back to the roster
+after the fight. Quirk stat modifiers are applied during that conversion, not
+stored on the roster's base stats.
+
+MICRO LOOP — RunManager still owns combat, but it starts from a contract:
+
+  StartContract
+    ContractFightGenerator.GenerateFight(SelectedContract),
+    ChunkManager.LoadIsolatedMap,
+    spawn only CampaignData.DeployedRosterIds (RosterMemberFactory)
+    on player-side tiles. Bench sitters stay in town and are not casualties.
+    CombatManager.StartCombat, state = Combat
+  OnCombatComplete(victory)
+    ContractResolutionManager.Resolve(victory)
+
+Combat ends when ObjectiveSystem fires OnObjectiveResolved: all enemies dead
+is a win, all player units dead is a loss. CombatManager does not poll.
+
+ContractResolutionManager sequences the end of a contract:
+  loss    -> state = Defeat. Nothing is recorded. The campaign is wiped
+             when the player leaves the screen.
+  victory -> ExperienceSystem awards kill XP (1 per enemy the unit downed)
+             plus mission XP (2) to each surviving deployed member, then
+             applies the curve (10 to reach level 2, then x1.4 per level;
+             each level adds 1 HP and 1 move);
+             RosterSnapshotSystem.Capture writes health, equipment and
+             augmentations back onto deployed RosterMemberData and reports
+             casualties (bench ignored);
+             ContractRewardSystem.CalculateGold (EnemyCount * GoldPerEnemy);
+             QuirkRollSystem.TryRollQuirk per surviving member
+             (CampaignSettingsDefinition.QuirkChance, default 0.2);
+             state = ContractComplete.
+ContractOutcomeView renders ContractResultData for both outcomes and calls
+back into ContractResolutionManager. It computes nothing. Experience rows
+come from ExperienceGainData.
+
+TOWN — TownHubView hosts one TownPanelView at a time. Each panel reads
+CampaignRegistry and calls exactly one macro system:
+  Contract Center  ContractLibrary + ContractRewardSystem. Deploy opens
+                   ContractPrepView (up to CampaignSettings.MaxDeployedUnits,
+                   first living members auto-selected). Confirm calls
+                   ApplicationFlowController.StartContract.
+  Squad            RosterLoadoutSystem (give / take / transfer equipment;
+                   a member cannot hold the same equipment twice, and
+                   capacity is still enforced). Augmentations are listed
+                   but cannot be taken off or handed over.
+  Job Market       JobMarketSystem (hire StartingUnitDefinition for HireCost)
+  Treatment        TreatmentSystem (heal to full, remove one quirk)
+  Bank             BankSystem (loan, investment; both write LedgerEntryData
+                   and settle on AdvanceDay). Open loans cap at MaxLoans (3).
+  Shop             ShopSystem (buy a weapon, equipment or augmentations from
+                   today's rolled offers, then assign through
+                   RosterLoadoutSystem). ShopDefinition.Stock is the
+                   equipment/aug catalog. ShopDefinition.Weapons is the
+                   weapon catalog. Each campaign day shows
+                   CampaignSettings.DailyShopOffers items (default 4)
+                   plus DailyWeaponOffers weapons (default 1),
+                   seeded from the day so a return to town does not
+                   reshuffle. Buying a weapon replaces the current one
+                   and still costs 1 capacity. Restocks when
+                   BankSystem.AdvanceDay moves the calendar.
+                   Augmentations attach permanently.
+All costs and terms live on CampaignSettingsDefinition. Do not hardcode a
+price or a daily-offer count in a panel.
+
+Combat content today: Operator roster (HP 5, move 7, standard rifle range 5 /
+damage 2-3). Shop weapons: Shotgun 4-5 / range 2; Light Pistol 2 / range 5
+(does not end the turn); Kinetic Rifle 2-4 / range 6 / knockback 1;
+Apex Gloves charge 2-3 / range 6 / knockback 2; Pulse Gloves 3-5 / range 1 /
+knockback 1; Charged Rail 4-6 / range 7 / costs 2 AP. All weapons cost 1
+capacity. Enemy types: Lancers (initiative 5, HP 6, move 5, melee baton
+range 2 damage 3); Assault (initiative 4, HP 4, move 5, rifle range 5
+damage 2-3); Shield Bearer (initiative 8, HP 6, move 3, melee damage 3,
+immune to weapon attacks from the front); Sniper (initiative 6, HP 4, move 1,
+rifle range 8 damage 3). Initiative on UnitDefinition is base speed.
+The starting squad and its opening gear come from
+CampaignContentLibrary.StartingLoadout, not from a bootstrapper field.
+RosterSelectionMenu and RewardUI are still in the Run scene but inert — the
+campaign owns the roster now. Do not wire them back in.
+
+Quirks are rolled after a won contract and stored on RosterMemberData.
+QuirkDefinition carries MovementModifier, MaxHealthModifier and
+BlocksAttackOnFirstRound. Stat modifiers are folded in at spawn;
+QuirkSystem is the combat-side reader (Slowdraw asks TurnSystem.Round) and
+AbilityValidator consults it. A new quirk that only changes stats needs no
+code — author the asset. A quirk that changes a rule extends QuirkSystem.
 
 MenuType is an overlay, not a game phase:
   None, PauseMenu, ManagingUnitsMenu
@@ -244,26 +380,81 @@ Input
     -> PlayerController / UnitSelectionController / MenuManager / CameraManager
   Left click: select / confirm. Middle-mouse hold: camera drag.
   Right click: cancel armed targeting, or deselect the current unit.
+  Tab cycles to the next living player unit during the player phase. It does
+  not open unit management. Clicking or Tab-cycling another unfinished ally
+  works while the selected unit is still walking; IsBusy only blocks orders
+  for the unit that is currently moving.
+  T is the combat debug key. It toggles CombatDebugView: pick any living
+  unit and add any shop equipment, weapon, augmentation, or quirk. Debug grants
+  ignore capacity. Closing the overlay disables its canvas so it cannot
+  steal combat clicks. This is not a MenuType and does not change GameState.
   CombatHUD is three TBW-style action boxes at the bottom: Move, Attack,
-  End Turn, plus one extra box per non-move/non-attack ability granted by
-  innate abilities, equipment, or consumables (Hunker, The Boot, grenade,
-  future gadgets). Move greys out after the unit has moved. Attack greys
-  out when the unit cannot attack. Item boxes grey out when the shared Attack
-  action is spent. Hunker greys out when the unit is not adjacent to cover.
-  Ignore clicks when EventSystem says the pointer is over UI.
+  End Turn, plus one extra box per equipped item and one per innate extra
+  ability (Hunker). Creating equipment authors the button and icon:
+  ItemDefinition.HudIcon, the granted AbilityDefinition.HudIcon, and
+  GrantedAbilities. CombatHUD builds those boxes from the loadout. Do not
+  add IconFor type switches for new items.
+  Equipment with
+  UsesPerCombat > 0 shows remaining uses at the top-right. Unlimited items
+  (The Boot) show no number. EquipmentSystem.LoadoutChanged refreshes the
+  badge after a spend. Actions the unit cannot take are hidden, not greyed:
+  Move disappears after the unit has moved or has no AP; Attack disappears
+  when the unit cannot attack or cannot afford the weapon's AP cost;
+  equipment boxes disappear at 0 uses or when the Attack action is spent.
+  Free-category boxes (Grapple, Tele-gun) stay available until uses run out
+  or the unit's turn is complete. Hunker disappears when the unit is not
+  adjacent to cover. Ignore clicks when EventSystem says the pointer is over UI.
   Player HP is 5. Health pips sit above the UnitView (HealthPipView).
+  Remaining action points are half-transparent circle dots to the right of
+  the pips (HealthPipView reads Unit.RemainingActionPoints).
   HealthComponent.Damaged drives pip loss: flash white, then the pip falls
   and fades. DamageSystem.DamageApplied (fired before TakeDamage) drives
   DamagePopupVisualiser: rounded rect, jagged-circle damage icon, number.
   Visualisers/views never write health.
   Impact timing: the simulation applies damage instantly. CombatVfxVisualiser
-  sequences shoot windup -> first-round hit clip overlapping the burst ->
-  tracers. Popups, pips, hit delay, and ragdoll wait are inspector fields on
-  Visualiser (Player unit animation / Enemy unit animation). Retune there.
-  Do not delay the simulation itself.
+  sequences the clip, then waits an inspector windup before the presented
+  effect: shoot windup -> the victim turns to face the shooter, then hit +
+  tracers; melee windup (enemy default 0.1) -> hit with no tracers; kick
+  windup (0.2) -> hit + knockback slide; grapple windup (0.2) -> Grapple clip
+  on the user and pull on the target (never Hit on a player unit);   throw
+  windup (0.2) -> grenade or flashbang leaves the hand, flies, then
+  detonates. Explosive barrels (and grenade blasts) play an orange-red
+  flash, then grey smoke; popups, pip loss, and death wait until
+  explosion.feedbackDelaySeconds so they land while smoke dissipates.
+  Flashbang is a white-yellow burst plus a fading ring, not fire and smoke.
+  Smoke and fire grenades reuse the throw windup, then grey billow or
+  orange burst; TileEffectVisualiser keeps looping particles on those
+  tiles until TileEffectSystem ticks them off. Shock grenade is a cyan
+  ring plus knockback slides (no Boot clip). Panic Plating is an armor
+  flash. Psionic Core is a violet ring on the victim, then ExtraTurnGranted.
+  Burning units wear flame tongues (BurningView on UnitView) until
+  BurnSystem.Extinguish. The flashbang victim then wears orbiting stun
+  stars (StunStarsView on UnitView) until stun clears. StunSystem.StunApplied
+  drives the throw/flash; OnStunChanged drives stars, the STUNNED popup,
+  and intention refresh.
+  Chained barrels from a grenade hold their VFX until the grenade lands.
+  Windups live on Visualiser playerAnimation / enemyAnimation; explosion
+  flash, smoke, and feedback delay live on Visualiser.explosion. Retune
+  there. Do not delay the simulation itself.
+  SFX live on PresentationAudioLibrary: CombatVfxVisualiser plays Shoot
+  at the first tracer (rifle only), Kick at kick impact, and Explode at
+  the barrel/grenade/flashbang flash. UnitView loops Run while SetMoving.
 
 Selection / targeting
-  Turn start auto-activates the current unit (border + movement range).
+  Turn start auto-activates the current unit (outline + movement range).
+  Selected unit: SelectionVisualiser enables a thick yellow comic outline
+  (Breach/SelectionOutline inverted-hull shader on the Mixamo mesh) plus the
+  existing ground ring. SelectedUnitInspectView sits top-left: Mixamo portrait,
+  HP and MOVE on the first row, the weapon name, then weapon damage and range.
+  The black inspect panel covers only that top block. A vertical stripe of
+  capacity squares sits under the portrait, outside the panel; each square
+  is the portrait size. Filled squares show the item icon and a hover popup
+  with the item name and description. Empty squares are a dotted outline.
+  Allied units have 3 capacity by default. The equipped weapon, each
+  equipment and each augmentation costs 1. Buying a new weapon replaces
+  the current one. EquipmentSystem.Equip / AttachAugmentation /
+  Transfer refuse when the unit is full. Augmentations cannot be
+  detached. EnemyInspectView is top-right.
   UnitSelectionController.Select accepts any living player unit during
   the player phase.
   SelectedUnitPresenter updates SelectionVisualiser + MovementRangeVisualiser,
@@ -277,9 +468,15 @@ Selection / targeting
   yellow tile outline (Breach/TileOutline) on the victim's tile and a
   scrolling yellow dashed arrow (Breach/DashedLine) from attack origin to
   victim. Do not stack translucent discs or rectangles at joints.
+  ApproachAndMeleeBehavior never plans a weapon attack from a tile where
+  CombatResolver.IsWeaponAttackWasted (cover facing bonus > 0, hunkered
+  cover, or shield front). Intention therefore shows no shoot line into
+  cover; the enemy flanks or ends without shooting. Refresh the displayed
+  intention when a player hunkers or steps (OnHunkerChanged /
+  OnUnitEnteredTile).
   Clicking an enemy also opens EnemyInspectView:
-  squad index, portrait, range / move / HP / damage, and the authored
-  EnemyBehaviorDefinition.PatternDescription.
+  squad index, 3D Mixamo portrait (InspectPortraitView), range / move / HP /
+  damage, and the authored EnemyBehaviorDefinition.PatternDescription.
   Hover over a reachable tile previews the path.
   Left click a reachable empty tile auto-issues MoveAbility (no hotkey).
   Attack and other non-move abilities are armed from CombatHUD or hotkeys,
@@ -290,7 +487,10 @@ Selection / targeting
 Command
   UseAbilityCommand -> Ability.Execute -> domain system
                       -> ActionEconomySystem.NotifyAbilityUsed
-                      -> Attack ends the unit's turn
+                      -> spend AP (Move 1, weapon attack from
+                         WeaponDefinition.actionPointCost, other Attack 1)
+                      -> Attack ends the unit's turn unless the weapon
+                         sets doesNotEndTurn (Light Pistol)
   EndTurnCommand    -> TurnSystem.EndTurn
 
 Move
@@ -304,31 +504,153 @@ Move
 
 Attack
   AttackAbility.Execute
+    -> if WeaponDefinition.isCharge: MovementSystem.TryResolveCharge /
+       CommitPath (straight 8-dir line, land adjacent, then hit)
     -> CombatExecutor.ExecuteAttack
     -> CombatExecutor.AttackResolved (presentation: shoot clip + tracer)
-    -> CombatResolver.ResolveAttack (always hits; damage roll only)
-    -> DamageSystem.ApplyDamage
+    ->   CombatResolver.ResolveAttack (always hits; damage roll only;
+    Spy Optics crits double damage on adjacent rear-arc shots)
+    -> DamageSystem.ApplyDamage (subtract Armor, then take HP)
+    -> if WeaponDefinition.knockbackDistance > 0 and the hit landed:
+       KnockbackSystem.Resolve / Execute
     -> DamageSystem.DamageApplied (presentation reads this before HP changes)
     -> IDamageable.TakeDamage
     -> HealthComponent.Died
+    -> DamageSystem.UnitKilled
+       -> AugmentationSystem.HandleKill (Biotic Recycler heals living allies)
     -> UnitManager.KillUnit (hit clip during the burst, then 1s ragdoll, destroy view)
     -> ObjectiveSystem.OnUnitDied
 
 Kick (The Boot equipment)
   KickAbility.Execute
+    -> any living unit except the user (ally or enemy)
     -> KnockbackSystem.Resolve / Execute
+       Hydraulic Pistons add ExtraKnockback to the distance
+       Ripple Gloves: if the thrown unit hits another living unit,
+       that unit is knocked 1 in the same direction (no further ripple)
     -> MovementSystem.CommitStep per travelled tile
     -> leftover knockback distance applied as HP via DamageSystem
     -> unpainted / off-map tiles are void: KnockbackSystem.OnUnitFellIntoVoid
        -> UnitManager.HandleFallDeath (slide to the void tile, fall straight down, destroy view)
     -> KnockbackSystem.OnUnitDisplaced -> UnitManager.HandleDisplacement
 
-Grenade (consumable)
+Grapple (equipment, AbilityCategory.Free, 2 uses per combat)
+  GrappleAbility.Execute
+    -> KnockbackSystem.TryResolvePull / ExecutePull
+    -> target must be a living unit (ally or enemy) on a straight 8-dir line, Chebyshev range 5
+    -> hook is blocked by walls/obstacles (including the tile in front of
+       the user) and by other units on the line; void does not block
+    -> landing is the tile immediately in front of the user: empty floor
+       yanks them adjacent; void yanks them off the map
+       (KnockbackSystem.OnUnitFellIntoVoid -> UnitManager.HandleFallDeath)
+    -> MovementSystem.CommitStep to the landing tile when it is valid
+    -> KnockbackSystem.OnUnitDisplaced -> UnitManager.HandleDisplacement
+    -> EquipmentSystem.SpendUseGranting
+    -> does not spend Move or Attack
+
+Tele-gun (equipment, AbilityCategory.Free, 2 uses per combat)
+  TeleGunAbility.Execute
+    -> any living unit except the user (ally or enemy)
+    -> infinite range, LOSSystem.HasLineOfSight only
+    -> MovementSystem.Swap (clear both occupants, then Place each)
+    -> MovementSystem.UnitsSwapped -> UnitManager.HandleUnitsSwapped
+       (both views SlideTo) and CombatVfxVisualiser.HandleUnitsSwapped
+    -> EquipmentSystem.SpendUseGranting
+    -> does not spend Move or Attack
+
+Grenade (equipment, 1 use per combat)
   GrenadeAbility.Execute
-    -> AreaEffectSystem.Execute (Chebyshev blast, fixed damage)
+    -> AreaEffectSystem.Execute (Chebyshev blast, 3 damage)
     -> ObstacleSystem.DestroyCover on blast tiles (cover, not walls)
     -> ExplosiveSystem.DetonateAllInArea (barrels chain)
-    -> EquipmentSystem.ConsumeGranting
+    -> EquipmentSystem.SpendUseGranting
+    -> Attack ends the unit's turn
+
+Flashbang (equipment, 1 use per combat)
+  FlashbangAbility.Execute
+    -> any living unit except the user, Chebyshev ThrowRange 2, needs LOS
+    -> StunSystem.Stun(victim, user)
+    -> StunSystem.StunApplied -> CombatVfxVisualiser throw + white flash
+    -> StunSystem.OnStunChanged
+       -> UnitView.SetStunned (stars circle the head after the flash lands)
+       -> DamagePopupVisualiser STUNNED popup
+       -> EnemyIntentionPresenter refreshes: Preview returns None while
+          stunned, so move/attack arrows vanish
+    -> EquipmentSystem.SpendUseGranting
+    -> Attack ends the unit's turn
+    -> the victim skips its next activation (BeginUnitTurn consumes stun)
+
+Shock Grenade (equipment, 1 use per combat)
+  ShockGrenadeAbility.Execute
+    -> target tile in Chebyshev ThrowRange 5 with LOS
+    -> each living occupant on the 8 adjacent tiles is knocked 1 away
+       from the origin (KnockbackSystem.Resolve without aug extras,
+       Execute without the kick VFX event)
+    -> KnockbackSystem.ShockwaveResolved -> throw + cyan ring
+    -> EquipmentSystem.SpendUseGranting
+    -> Attack ends the unit's turn
+
+Panic Plating (equipment, 1 use per combat)
+  PanicPlatingAbility.Execute (attack action, no targeting)
+    -> DamageSystem.ApplyTemporaryArmor(+2)
+    -> Unit.TemporaryArmor is added to DamageSystem.GetArmor until
+       Unit.OnRoundEnd
+    -> Attack ends the unit's turn
+
+Psionic Core (equipment, 1 use per combat)
+  PsionicCoreAbility.Execute
+    -> living enemy, Chebyshev range 6, needs LOS
+    -> ControlSystem.TakeControl: Unit.IsControlled, Team stays Enemy
+       so ObjectiveSystem still counts them as an enemy
+    -> TurnSystem.QueueExtraTurn then user.MarkAttacked
+    -> UnitControllerRouter / SetActiveUnit / CombatHUD treat
+       IsControlled as a player unit for that extra activation
+    -> OnTurnEnded -> ControlSystem.Release
+    -> they skip the coming enemy phase (already IsTurnComplete)
+    -> EquipmentSystem.SpendUseGranting
+
+Smoke / Fire (TileEffectAbility + TileEffectDefinition)
+  Smoke Launcher: radius 0, 2 uses. Smoke Grenade: radius 1, 1 use.
+  Fire Grenade: radius 1, 1 use.
+  TileEffectAbility.Execute
+    -> TileEffectSystem.Apply(origin, radius, definition)
+    -> smoke: WeaponRangeCap 1, AvoidedByEnemies, duration 2 rounds
+    -> burn: AppliesBurning, duration 2 rounds
+    -> AttackAbility and enemy CanAttackFrom use
+       TileEffectSystem.GetWeaponRange / GetWeaponRangeCap
+    -> ApproachAndMeleeBehavior prefers paths and destinations that
+       are not avoided; if that yields no attack, smoke is allowed
+    -> Burning tiles call BurnSystem.Ignite on apply and on
+       MovementSystem.OnUnitEnteredTile
+    -> BurnSystem.ApplyTurnEnd: 2 damage, AttackResult.IgnoresArmor
+    -> burning lasts until BurnSystem.Extinguish
+    -> TileEffectSystem.TickRound on TurnSystem.OnRoundStarted
+
+Back Mortar (equipment, 2 uses per combat)
+  BackMortarAbility.Execute
+    -> target tile in range 6 with LOS
+    -> AreaEffectSystem.Execute on the target plus cardinal neighbors
+       (no diagonals), 1 damage, no cover destruction
+    -> EquipmentSystem.SpendUseGranting
+    -> Attack ends the unit's turn
+
+Chronosphere (equipment, 1 use per combat)
+  ChronosphereAbility.Execute
+    -> living ally other than the user, Chebyshev range 7
+    -> EquipmentSystem.SpendUseGranting
+    -> TurnSystem.QueueExtraTurn(ally) then user.MarkAttacked
+    -> after ActionEconomy finishes the user, AdvancePhase starts the ally
+       with a fresh turn (StartTurn + ExtraTurnGranted VFX)
+
+M-beacon (equipment, 1 use per combat)
+  BeaconAbility.Execute
+    -> empty floor tile in Chebyshev range 2
+    -> DecoySystem.TryRequest -> UnitManager.HandleDecoyRequested
+       spawns a 1 HP clone (Unit.IsDecoy) with the user's look and weapon
+    -> enemies prefer decoys in ApproachAndMeleeBehavior.FindNearestHostile
+    -> ObjectiveSystem ignores decoys for squad wipe
+    -> DecoySystem.ExpireAll on the next TurnSystem.OnRoundStarted
+    -> EquipmentSystem.SpendUseGranting
     -> Attack ends the unit's turn
 
 Hunker
@@ -339,13 +661,16 @@ Hunker
     -> CombatResolver: incoming weapon attacks whose cover facing is > 0
        are Immune (0 damage). Other facings, grenades, barrels, and kick
        still apply.
+    -> Enemies do not shoot from a tile that has a cover bonus against the
+       target (CombatResolver.IsWeaponAttackWasted). They pick another
+       target they can actually hit, or move without a shoot intention.
     -> Multiple adjacent covers stack by facing: each covered direction
        independently blocks shots from that octant.
     -> Attack ends the unit's turn
 
 Preview never executes. CombatResolver.PreviewAttack, KnockbackSystem.Resolve,
-AreaEffectSystem.GetAffectedTiles, and MovementSystem.EvaluateMove are
-simulation-safe.
+KnockbackSystem.TryResolvePull, AreaEffectSystem.GetAffectedTiles, and
+MovementSystem.EvaluateMove are simulation-safe.
 
 Do not call MovementSystem.CommitStep, DamageSystem.ApplyDamage, or
 TurnSystem.EndTurn directly from input or UI. Go through Ability / Command.
@@ -361,7 +686,11 @@ Isolated fight maps
   Unpainted cells are void: MapBuilder does not write them to GridRegistry.
   MapGenerator.GenerateFightMap picks one Combat ChunkDefinition from
   ChunkLibrary and builds a single ChunkNode at the origin.
-  RunGenerator.GenerateFight attaches enemy spawns to that node.
+  ContractFightGenerator.GenerateFight builds the node from the contract's
+  own ChunkDefinition and attaches its EncounterDefinition spawns.
+  ChunkPreviewPalette is the shared colour source for both
+  ChunkMapEditorWindow and the runtime ChunkPreviewTextureFactory thumbnails,
+  so the contract board matches the painter. Do not fork a second palette.
   Do not bring back ChunkGraph traversal, continuous loading, or
   ChunkSelectionUI as gameplay.
 
@@ -371,8 +700,12 @@ Grid
   BlocksMovement / BlocksVision.
   FloorDefinition.movementCost is the enter cost (water = 2, default 1).
   MovementSystem / AstarPathFinder / PathCostCalculator read GetEnterCost.
+  Flight (Icarus Thrusters) can path through allies, enemies, obstacles,
+  and void, but GetReachableTiles / EvaluateMove only accept a landing
+  tile that CanLand (valid floor, no blocking obstacle, empty or self).
+  CommitStep does not steal occupancy from tiles the flyer only crosses.
   ObstacleDefinition.explosive barrels store explosionDamage / explosionRadius
-  (per-cell overrides on TileDefinition). ExplosiveSystem detonates them.
+  (default 4 / 1; per-cell overrides on TileDefinition). ExplosiveSystem detonates them.
   GridGeometry: ranges, octile distance. Grid size is currently 24.
   GridCoordinateSystem: flat XZ world <-> grid. Gameplay has no height.
   The isometric look is camera-only (orthographic, ~30 pitch / 45 yaw).
@@ -390,10 +723,14 @@ Grid
   Map authoring still paints 2D tiles in ChunkMapEditorWindow; runtime
   FloorVisualiser / ObstacleVisualiser spawn 3D placeholder meshes from
   FloorDefinition / ObstacleDefinition. Mixamo FBX under Assets/Anim/ is
-  presentation-only (UnitViewFactory + UnitAnimationDriver). Clip overrides,
-  walk/hit/shoot playback speed, tile move speed, hit delay, and ragdoll
-  timing live on Visualiser as playerAnimation / enemyAnimation. Retune
-  there while playing; do not hardcode new presentation timings.
+  presentation-only (UnitViewFactory + UnitAnimationDriver). Player clips
+  include Rifle Idle/Run, Firing Rifle, Hunker down, Hit, Death, The boot,
+  Toss Grenade, and Grapple. Enemy clips include Idle, Run, Firing Rifle,
+  Hit, Death, and Melee. Clip overrides, walk/hit/shoot/kick/throw/grapple/
+  melee playback speed, tile move speed, hit delay, kick/grapple/throw/melee
+  windup, ragdoll timing, and explosion flash/smoke/feedback delay live on
+  Visualiser as playerAnimation / enemyAnimation / explosion. Retune there
+  while playing; do not hardcode new presentation timings.
   ObstacleOcclusionVisualiser (XCOM-style) fades any wall (blocksVision
   obstacle, tracked by ObstacleVisualiser.Occluders) that sits inside a beam
   from a living player unit toward the orthographic camera down to ~32%
@@ -404,8 +741,8 @@ Grid
   Breach/TracerTrail (additive TrailRenderer streak used by the 3-round
   burst in CombatVfxVisualiser), Breach/IntentionArrow, Breach/DashedLine,
   Breach/TargetMark, Breach/TileOutline, Breach/ArcaneSurface,
-  Breach/ArcanePost. Movement range + hover path tint blue; enemy
-  intention is red/yellow.
+  Breach/ArcanePost, Breach/SelectionOutline, Breach/HudHalftone.
+  Movement range + hover path tint blue; enemy intention is red/yellow.
 
 Art direction (Arcane comic look)
   Two halves, and both must stay registered in m_AlwaysIncludedShaders.
@@ -506,45 +843,119 @@ Unit is a GameEntity, not a MonoBehaviour.
   New components on Unit use accessors/events, not public fields
   (healthComponent is already a public field — do not copy that).
   Loadout lives on Unit.Loadout (EquipmentComponent): weapon, augmentations
-  (permanent), equipment/gadgets (transferable), consumables (charges).
-  EquipmentSystem is the only mutator for that loadout. Do not attach or
+  (permanent), and equipment (transferable, optional UsesPerCombat).
+  Allied units have Capacity 3 by default. UsedCapacity is the weapon (1) +
+  augmentations + equipment (1 each). EquipmentSystem is the only mutator for that loadout. Do not attach or
   detach items from a Visualiser or Ability except by calling EquipmentSystem.
   PlayerInputManager currently finds UnitView via Physics2D + GetComponent.
   New selection/lookup should go through UnitViewRegistry, not more GetComponent.
 
 Unit construction
+  Enemies:
   UnitDefinition (class template, IntRange stats)
     -> UnitDataGenerator.GenerateUnitData -> UnitSpawnData (rolled stats)
     -> UnitFactory.CreateUnit -> Unit.Initialise
     -> AbilityFactory builds innate + weapon + loadout abilities
+  Player squad:
+  RosterMemberData (already rolled, damaged, geared, quirked)
+    -> RosterMemberFactory.CreateSpawnData (applies quirk modifiers,
+       carries RosterId and current health) -> the same UnitFactory path.
+  HealthComponent.Initialise has a maxHealth + currentHealth overload so a
+  wounded member spawns wounded. Do not heal the squad at spawn.
 
 Weapon attack math lives in CombatResolver only:
-  attacks always hit unless HunkerSystem.IsAttackBlocked (then Immune);
-  damage = weapon base * range-band multiplier, then roll
-Knockback leftover and area blasts go through KnockbackSystem /
-AreaEffectSystem into DamageSystem. Do not calculate damage in Ability,
-Unit, or UI.
+  attacks always hit unless HunkerSystem.IsAttackBlocked or the defender
+  has BlocksAttacksFromFront and the shot is in their front arc (then Immune);
+  damage = weapon base * range-band multiplier, then roll.
+  Crits (Spy Optics): if the attacker has CritsAdjacentFromBack, the
+  defender is hostile, Chebyshev distance is 1, and the shot is in the
+  rear arc (facing octant + 4, plus the two adjacent octants), damage
+  is doubled before the roll. Preview uses the same function.
+  Front arc is the facing octant plus the two adjacent octants. Unit.Facing
+  is simulation state: enemies spawn facing west, players east; MovementSystem
+  updates it on each step, CombatExecutor / kick / grapple / swap face the
+  target. Grenades, blasts, and kick are not weapon attacks and ignore the
+  shield and do not crit. Knockback leftover and area blasts go through
+  KnockbackSystem / AreaEffectSystem into DamageSystem. Armor is subtracted
+  in DamageSystem from every incoming hit (can reduce to 0) so kick leftover
+  and blasts respect Skin Plating. Do not calculate damage in Ability,
+  Unit, or UI.
+
+Keywords
+  Flight: move over allies, enemies, obstacles, and the void. Cannot
+  stay on those tiles.
+  Crits: deal double damage.
+  Armor: reduce incoming damage by the armor amount, to a minimum of 0.
+  Persistent from augmentations; Panic Plating adds TemporaryArmor
+  for the rest of the current round.
+  Smoke: units standing on a smoke tile have weapon range capped at 1.
+  Dissipates after 2 rounds. Enemies avoid smoke tiles unless that is
+  the only path that can still attack.
+  Burn: burning tiles last 2 rounds and Ignite occupants. A burning
+  unit takes 2 damage at the end of their turn, ignoring armor, until
+  BurnSystem.Extinguish.
+
+Authored augmentations (1 capacity each, shop stock, cannot be removed):
+  Biotic Recycler  AllyHealOnKill 1
+  Icarus Thrusters GrantsFlight
+  Spy Optics       CritsAdjacentFromBack
+  Hydraulic Pistons ExtraKnockback 2
+  Ripple Gloves    RippleKnockback 1
+  Skin Plating     Armor 1
 
 Turns
+  Each unit has 2 action points (Unit.ActionPointsPerTurn). Movement costs 1.
+  A weapon attack costs WeaponDefinition.actionPointCost (default 1) and
+  normally ends the turn. Light Pistol sets doesNotEndTurn so the unit can
+  still move. Charged Rail costs 2, so the unit cannot move and fire it.
   Each round is a player phase, then an enemy phase.
   All living units call StartTurn at round start (HasMoved / HasAttacked /
-  HasEndedTurn reset). During the player phase any unfinished player unit
-  can be selected. Moving does not lock the rest of the squad — click another
-  ally to control them. Attack or End Turn marks that unit complete
-  (IsTurnComplete). When every player unit is complete, enemies act one by
+  HasEndedTurn / RemainingActionPoints reset). During the player phase any
+  unfinished player unit can be selected. Moving does not lock the rest of
+  the squad — click another ally to control them. A turn-ending attack or
+  End Turn marks that unit complete (IsTurnComplete is HasEndedTurn).
+  When every player unit is complete, enemies act one by
   one with MovementManager.Schedule delays and slower walk speed.
-  TurnBannerView listens to TurnSystem.OnPhaseChanged (PLAYER TURN blue,
-  ENEMY TURN red). Attack still ends that unit immediately, even if it
-  did not move. Free actions are reserved (AbilityCategory.Free) and are
-  not implemented yet.
+  Enemy attack order is rolled at the start of each enemy phase:
+  TurnOrder = Initiative (base speed) + 1d8. Lower TurnOrder acts first.
+  Ties break toward the lower base Initiative. Player selection order is
+  unchanged (any unfinished ally, FindNextUnfinished still prefers higher
+  Initiative).
+  TurnBannerView listens to TurnSystem.OnPhaseChanged. It shows a single
+  top plaque: PLAYER TURN on a blue Ben-Day plate (Breach/HudHalftone),
+  then when every player unit is complete it replaces that plaque with
+  ENEMY TURN in red. Do not show both labels at once.
+  A normal weapon attack still ends that unit immediately, even if it did
+  not move. Light Pistol is the exception. Completed units cannot be
+  selected or spend further actions.
+  Stun is consumed when the victim's next turn would begin: TurnSystem
+  BeginUnitTurn calls StunSystem.ApplyTurnStart, which ends that unit's turn
+  and clears the stun. A flashbang during the player phase therefore blanks
+  that enemy's intention immediately and skips the coming enemy activation.
+  StartRound still calls ApplyTurnStart after it resets flags, so a unit
+  that was already finished when stunned still loses exactly one turn.
+  EnemyIntentionSystem.Preview returns None while IsStunned.
+  TurnSystem.ClearUnits calls StunSystem.ClearAll. TurnSystem.Round is 1-based;
+  the Slowdraw quirk blocks attacks while Round == 1.
+  AbilityCategory.Free (Grapple, Tele-gun) does not set
+  HasMoved / HasAttacked and does not finish the unit. AbilityValidator
+  allows Free without checking those flags until the unit is complete.
+  Use a Free ability before attacking; after Attack or End Turn the unit
+  is complete.
   UnitControllerRouter dispatches OnTurnStarted / OnTurnEnded to the
   IUnitController for that team. Do not put AI in PlayerController.
 
 Progression
-  UnitProgressionSystem awards encounter points and unallocated points.
-  Crossing a level creates PendingLevelUp via LevelUpRewardGenerator.
-  PerkSystem generates perk choices. PerkDefinition is content.
-  RewardManager is the Reward-phase orchestrator, not the XP formula.
+  Campaign XP lives on RosterMemberData.Experience / Level.
+  ExperienceSystem owns the curve: 10 XP to reach level 2, then each next
+  threshold is the previous amount times XpGrowth (1.4). GetLevel walks
+  those thresholds. Level 1 is the starting rank; each extra level adds
+  1 HP and 1 move via RosterMemberData.LevelBonus.
+  A kill (DamageSystem, player source, enemy dies) increments
+  Unit.KillsThisCombat. Completing a mission is 2 XP. Both are applied
+  in ContractResolutionManager to surviving deployed members only.
+  UnitProgressionSystem / RewardManager encounter points are leftover and
+  must not award a second curve.
 
 
 ================================================================================
@@ -555,35 +966,51 @@ Put new files in the existing domain folder. Do not drop new gameplay
 scripts in Assets/Scripts/ root. That root is already crowded; shrink it,
 do not grow it.
 
-  Core/                 bootstrap, GameState, shared primitives (IntRange)
+  Core/                 bootstrap, GameState, SceneNames,
+                        ApplicationFlowController, shared primitives (IntRange)
+  Campaign/             CampaignData/Registry/Generator, roster persistence,
+                        town services (treatment, bank, shop, loadout,
+                        job market, prep, experience),
+                        ContractResolutionManager, QuirkRollSystem
+  Campaign/Contracts/   ContractDefinition/Library, fight generator,
+                        reward system
   World/                run generation, RunManager, RunData
   World/Map/            MapGenerator, MapBuilder, grid math
   World/Map/Chunk/      isolated fight maps, bake, library, ChunkMapEditorWindow
-  World/Map/Tile/       tile/obstacle/floor + GridRegistry, ObstacleSystem
+  World/Map/Tile/       tile/obstacle/floor + GridRegistry, ObstacleSystem,
+                        TileEffectDefinition / TileEffectData / TileEffectRegistry
   World/Map/Cover/      cover types and CoverSystem
   GameEntities/         GameEntity, HealthComponent
   GameEntities/Units/   Unit, factories, registries, controllers
   GameEntities/Units/AI/ enemy behavior definitions, strategies, intention preview
+  GameEntities/Units/Quirks/ QuirkDefinition, QuirkLibrary, QuirkSystem
   Encounters/           encounter defs, generator, enemy spawn
   Abilities/            Ability, definitions, factory, validator
   Abilities/Command/    ICommand, CommandProcessor
   Abilities/Targeting/  TargetingSystem, ITargetable, AbilityTarget, ITileReachQuery
   Abilities/Preview/    IPreviewable, IPreviewData
   Combat/               resolver, executor, damage, knockback, area effect,
-                        HunkerSystem, team/damage interfaces
+                        HunkerSystem, StunSystem, BurnSystem, ControlSystem,
+                        TileEffectSystem, DecoySystem, team/damage interfaces
   Combat/Weapon/        weapon definition + runtime
-  Equipment/            ItemDefinition, augmentation / equipment / consumable
+  Equipment/            ItemDefinition, augmentation / equipment
                         definitions + instances, EquipmentComponent,
-                        EquipmentSystem
+                        EquipmentSystem, AugmentationSystem
   Movement/             pathfinding, MovementSystem, MovementManager
   Vision/               LOS, vision, memory
   Turns/                TurnSystem, TurnRegistry
   Input/                PlayerInputManager, generated GameInputActions
-  Presentation/         Visualisers, camera, movement range, 3D overlays, VFX
+  Presentation/         Visualisers, camera, movement range, 3D overlays, VFX,
+                        TileEffectVisualiser, BurningView,
+                        PresentationAudioLibrary / PresentationAudio
   Presentation/Rendering/ URP ScriptableRendererFeature / ScriptableRenderPass
   Presentation/Menus/   main/pause/roster menus
-  Presentation/HUD/     CombatHUD, debug HUD
+  Presentation/HUD/     CombatHUD, TurnBannerView, inspect views,
+                        CombatDebugView
   Presentation/Selection/
+  Presentation/Town/    TownHubView, TownPanelView + service panels,
+                        TownUiFactory, ChunkPreviewTextureFactory
+  Presentation/Campaign/ ContractOutcomeView
 
 Move these root orphans into the folders above when you touch them.
 Do not add more orphans:
@@ -598,18 +1025,62 @@ Do not add more orphans:
 10. HOW TO ADD FEATURES (RECIPES)
 ================================================================================
 
-New equipment / augmentation / consumable
-  1. ItemDefinition subclass (EquipmentDefinition, AugmentationDefinition,
-     or ConsumableDefinition) plus any AbilityDefinition it grants.
+New weapon
+  1.      Author a WeaponDefinition (it is an ItemDefinition: ItemName, Price,
+     HudIcon, Description). Set baseDamage, maxRange, doesNotEndTurn,
+     actionPointCost, knockbackDistance, isCharge, isMelee.
+     Point weaponAbilities at the shared AttackAbilityDefinition.
+     Add it to ShopDefinition.Weapons. Buying replaces the current weapon
+     and costs 1 capacity. Do not put charge or knockback math in a new
+     Ability — AttackAbility already reads those flags and calls
+     MovementSystem.TryResolveCharge / KnockbackSystem.
+  2. Light Pistol is doesNotEndTurn. Charged Rail is actionPointCost 2.
+
+New equipment / augmentation
+  1. EquipmentDefinition or AugmentationDefinition plus any AbilityDefinition
+     it grants. Set EquipmentDefinition.UsesPerCombat (0 = unlimited).
+     Set ItemDefinition.HudIcon and AbilityDefinition.HudIcon in the same
+     authoring step — that is what generates the combat button icon.
+     There are no consumables — limited items are equipment that stay on
+     the loadout; uses reset at the start of each combat.
+     A passive augmentation sets flags on AugmentationDefinition
+     (AllyHealOnKill, GrantsFlight, CritsAdjacentFromBack, ExtraKnockback,
+     RippleKnockback, Armor). Author the asset, add it to ShopDefinition
+     stock, and extend AugmentationSystem only if the flag is new.
   2. Ability subclass with CanExecute / Execute. Implement ITileReachQuery
      if the HUD should outline reachable tiles; IPreviewable for hover.
+     Gate CanExecute with EquipmentSystem.HasRemainingUse and spend with
+     SpendUseGranting. Passive augmentations grant no abilities.
   3. Teach AbilityFactory.CreateAbility the new definition type.
   4. Mutate loadout only through EquipmentSystem (Equip, Unequip, Transfer,
-     AttachAugmentation, AddConsumable, ConsumeGranting).
+     AttachAugmentation, SpendUseGranting) in combat, or RosterLoadoutSystem
+     (GiveEquipment, GiveAugmentation, TakeEquipment, Transfer) in town.
   5. Augmentations cannot be detached. Equipment can Transfer between units.
-     Consumables spend charges and disappear at zero.
-  6. Do not put knockback, blast, or cover-destruction math in the Ability —
-     call KnockbackSystem, AreaEffectSystem, or ObstacleSystem.
+     Uses are not persisted between contracts. ShopSystem and
+     CampaignGenerator attach augmentations the same way they grant
+     equipment; there is no TakeAugmentation.
+  6. Do not put knockback, blast, pull, swap, or cover-destruction math in
+     the Ability — call KnockbackSystem, AreaEffectSystem, ObstacleSystem,
+     or MovementSystem.Swap. Combat rules from augmentations live in
+     AugmentationSystem plus CombatResolver / DamageSystem /
+     KnockbackSystem / MovementSystem.
+  7. Generate the combat button and icon when creating the equipment.
+     Author ItemDefinition.HudIcon and AbilityDefinition.HudIcon on the
+     assets (add a HudIconType + HudVectorIcon draw method if the glyph
+     is new). Wire GrantedAbilities. CombatHUD then generates one extra
+     box per equipped item from that icon; inspect uses the same field.
+     Do not add CombatHUD.IconFor or SelectedUnitInspectView.IconForItem
+     type switches. Breach of Contract / Bind Equipment HUD is a one-shot
+     menu repair if GrantedAbilities is missing — do not rebind these
+     assets from OnPostprocessAllAssets or Unity reimports them forever.
+     UsesPerCombat > 0 already draws the remaining-use badge. Passive
+     augs use HudIconType.Augment.
+  8. Author the combat special effect in the same change: throw / impact /
+     status VFX in CombatVfxVisualiser (or a UnitView-bound view such as
+     StunStarsView). Wire the system event in SimulationBootstrapper.WireEvents.
+     Do not ship an item that plays in simulation but has no combat button
+     or no authored animation / VFX. Passive augs that change a number
+     (armor, heal, crit popup) use DamagePopupVisualiser / HealthPipView.
 
 New ability
   1. AbilityDefinition subclass (ScriptableObject).
@@ -631,6 +1102,19 @@ New map / tile rule
   Runtime tile state: TileData.
   Queries: GridRegistry.
   Rules that use tiles: a System (Cover, LOS, Movement, Explosive), not MapBuilder.
+
+New combat tile effect (smoke, fire, and later types)
+  1. Author a TileEffectDefinition (duration, WeaponRangeCap, AppliesBurning,
+     AvoidedByEnemies, OverlayColor).
+  2. TileEffectSystem.Apply writes TileEffectData into TileEffectRegistry.
+     TickRound on OnRoundStarted. Do not store effects on TileData.
+  3. Occupant status from a tile (burning) goes through BurnSystem, not the
+     registry. New occupant statuses get their own System like Stun / Burn.
+  4. Presentation: TileEffectVisualiser for persistent particles,
+     CombatVfxVisualiser for the throw / impact.
+  5. Grant it from equipment with TileEffectAbilityDefinition (ThrowRange,
+     Radius, Effect). A new effect that only changes flags needs no new
+     Ability subclass.
   Movement cost lives on FloorDefinition. Explosions live on ObstacleDefinition
   plus per-cell TileDefinition overrides, executed by ExplosiveSystem.
 
@@ -643,13 +1127,43 @@ New run phase
   5. PlayerInputManager.EnableGameStateInput must enable the right map.
   6. AbilityValidator rule set if abilities change.
 
+New quirk
+  1. Author a QuirkDefinition asset and add it to QuirkLibrary.
+     Stat-only quirks (movement, max health) need no code —
+     RosterMemberFactory already folds the modifiers in at spawn.
+  2. A quirk that changes a combat rule adds a flag to QuirkDefinition and
+     a query to QuirkSystem, then a check in AbilityValidator. Do not read
+     quirks from an Ability or a View.
+  3. Treatment removal is generic; nothing to add there.
+
+New town service
+  1. A *System in Campaign/ taking CampaignRegistry and, if it has prices,
+     CampaignSettingsDefinition. Expose Can<Action> + Try<Action> so the
+     panel can grey a button out without duplicating the rule.
+  2. Construct it in PersistentBootstrapper.InitialiseServices and expose it
+     as a property.
+  3. A TownPanelView subclass built with TownUiFactory. Pass the system
+     through TownBootstrapper into TownHubView.Initialise, which constructs
+     the panel and adds it to the nav list. Panels are plain C# — they are
+     built into the procedural canvas, not authored as prefabs.
+  4. The panel reads the registry and calls the system. It never edits gold,
+     roster or ledger data itself.
+
+New contract
+  1. Author a ContractDefinition (chunk, encounter, enemy count, fee per
+     enemy) and add it to ContractLibrary.
+  2. Nothing else. ContractPanelView bakes the map preview from the chunk,
+     lists the encounter's unit types, and prices the job through
+     ContractRewardSystem, which is also what pays out on completion.
+
 New unit stat or component
   Prefer a small component on Unit (like HealthComponent) over bloating Unit.
   Rolled at spawn: add IntRange on UnitDefinition and a field on UnitSpawnData.
   Runtime-only: field on Unit, set in Initialise.
 
 New enemy type
-  1. UnitDefinition (Team.Enemy, movement / HP / initiative, ViewPrefab).
+  1. UnitDefinition (Team.Enemy, movement / HP / initiative as base speed,
+     ViewPrefab). Set BlocksAttacksFromFront if the class has a front shield.
   2. WeaponDefinition for its attack (range, damage). Reuse AttackAbility.
   3. EnemyBehaviorDefinition if it needs a new tactic. Reuse
      ApproachAndMeleeBehavior unless the tactic is actually new.
@@ -663,9 +1177,10 @@ New UI
   Subscribe to GameState / MenuType in the bootstrapper, not in Awake.
 
 New generated content
-  Generator class + Library/Definition assets. RunGenerator is the only
-  place that assembles a RunData. Do not generate encounters inside
-  CombatManager or ChunkManager.
+  Generator class + Library/Definition assets. ContractFightGenerator is the
+  only place that assembles the fight for a contract, and CampaignGenerator
+  is the only place that assembles a CampaignData. Do not generate encounters
+  inside CombatManager or ChunkManager.
 
 
 ================================================================================
@@ -683,7 +1198,7 @@ One reason to change
   If you need two of those, split the class.
 
 State has one owner
-  Grid occupancy: GridRegistry + MovementSystem.Place/Commit/Remove.
+  Grid occupancy: GridRegistry + MovementSystem.Place/Commit/Remove/Swap.
   Unit existence: UnitManager + UnitRegistry.
   Visibility: VisionSystem + VisionRegistry / MemoryRegistry.
   Turns: TurnSystem + TurnRegistry.
@@ -691,6 +1206,14 @@ State has one owner
   Overlay menu: MenuManager.
   Loadout: EquipmentSystem + Unit.Loadout (EquipmentComponent).
   Hunker: HunkerSystem + Unit.IsHunkered.
+  Stun: StunSystem + Unit.IsStunned.
+  Burn: BurnSystem + Unit.IsBurning.
+  Mind control: ControlSystem + Unit.IsControlled.
+  Tile effects (smoke, fire): TileEffectSystem + TileEffectRegistry.
+  Temporary armor: Unit.TemporaryArmor, cleared in Unit.OnRoundEnd.
+  Campaign (gold, day, roster, ledger, daily shop): CampaignRegistry.
+  Persistent loadout between contracts: RosterLoadoutSystem + RosterMemberData.
+  Scene transitions: ApplicationFlowController.
   Do not cache a second copy of this state on a Visualiser or Manager.
 
 Events over polling
@@ -733,13 +1256,18 @@ These exist today. Fix them when you are already in the file. Do not copy them.
 - Magic numbers (grid size 24, roster 7/3, starting spawn x=1, ability hotkeys).
   Promote to serialized fields on the bootstrapper, Visualiser (presentation
   timings / ArcaneSurface), UniversalRenderer (ArcanePost), or a Definition.
+  Macro numbers already have a home: CampaignSettingsDefinition for prices,
+  loan/investment terms, quirk chance and DailyShopOffers; CampaignContentLibrary
+  for the starting purse, squad size and loadout; ContractDefinition for the fee.
   - // temp comments and stub methods (PerkSystem.GenerateChoices,
-  RewardManager.HandleLevelUp, random names).
+  RewardManager.HandleLevelUp).
   Replace with the real design; do not add a second temp path.
 - ICommand and IPreviewData are empty markers. Keep them, but put shared
   members on them only when a second implementor needs them.
-- PlayerController.IsBusy is the movement gate (set on OnMovementStarted,
-  cleared on OnMovementFinished). Do not add a second busy flag.
+- PlayerController.IsBusy is the movement gate for the currently selected
+  unit only (HandleMovementStarted / HandleMovementFinished). Other
+  unfinished allies can be clicked or Tab-cycled while that unit walks.
+  Do not add a second busy flag.
 - TargetingSystem depends on PreviewVisualiser (presentation in a system).
   Do not add more Visualiser dependencies to Systems. Prefer events or
   an IPreviewSink interface if you must.
@@ -747,6 +1275,11 @@ These exist today. Fix them when you are already in the file. Do not copy them.
   wire new features through these.
 - StagingUI / ChunkSelectionUI / StagingManager / ChunkSelectionManager are
   leftover scene scripts. Do not wire them back into RunManager.
+- RunGenerator, StartingRosterGenerator and the Reward phase
+  (RewardManager.OnRewardComplete, RewardUI, RosterSelectionMenu /
+  RosterSelectionController) are superseded by the campaign layer. The files
+  and scene objects still exist but nothing wires them. Delete or revive them
+  deliberately; do not half-connect them to the contract flow.
 - Root-level script sprawl. New files go in domain folders.
 - Debug.Log left in combat/path/cover hot paths. Do not add more.
 
@@ -788,7 +1321,9 @@ These exist today. Fix them when you are already in the file. Do not copy them.
 2. State which layer your change belongs to before writing code.
 3. Match existing names, injection, and event wiring.
 4. If a change needs a new dependency, add it to the constructor / Initialise
-   and wire it in SimulationBootstrapper. Do not reach across layers.
+   and wire it in the owning composition root — SimulationBootstrapper for
+   combat, PersistentBootstrapper for anything that outlives a scene,
+   TownBootstrapper for Cybercity. Do not reach across layers.
 5. Prefer extending a System + Registry over growing a Manager or MonoBehaviour.
 6. After coding, check you did not:
    - mutate state from a Visualiser or UI

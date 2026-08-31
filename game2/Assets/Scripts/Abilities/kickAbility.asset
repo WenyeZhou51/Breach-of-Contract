@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KickAbilityDefinition
   Category: 1
   AbilityName: THE BOOT
+  HudIcon: 4
   Range: 1
   KnockbackDistance: 2

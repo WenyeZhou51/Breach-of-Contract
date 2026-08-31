@@ -16,6 +16,11 @@ public class EnemyIntentionSystem
             return EnemyIntention.None(enemy);
         }
 
+        if (enemy.IsStunned || enemy.IsControlled)
+        {
+            return EnemyIntention.None(enemy);
+        }
+
         IEnemyBehavior behavior = behaviorFactory.Create(enemy.BehaviorDefinition);
         return behavior.PreviewTurn(enemy, context);
     }

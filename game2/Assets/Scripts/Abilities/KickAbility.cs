@@ -24,7 +24,7 @@ public class KickAbility : Ability, IPreviewable, ITileReachQuery
         return
             abilityValidator.IsAbilityAllowed(definition.Category) &&
             abilityValidator.CanUseAction(user, definition.Category) &&
-            IsValidEnemy(user, target) &&
+            IsValidUnitTarget(user, target) &&
             IsTileInReach(user, target.GridPos);
     }
 
@@ -45,8 +45,9 @@ public class KickAbility : Ability, IPreviewable, ITileReachQuery
             return;
         }
 
+        user.FaceToward(enemy.GridPos);
         Vector3Int direction = KnockbackSystem.DirectionBetween(user.GridPos, enemy.GridPos);
-        KnockbackResult result = knockbackSystem.Resolve(enemy, direction, kickDefinition.KnockbackDistance);
+        KnockbackResult result = knockbackSystem.Resolve(user, enemy, direction, kickDefinition.KnockbackDistance);
         knockbackSystem.Execute(user, result);
         user.MarkAttacked();
     }
@@ -64,7 +65,7 @@ public class KickAbility : Ability, IPreviewable, ITileReachQuery
         }
 
         Vector3Int direction = KnockbackSystem.DirectionBetween(user.GridPos, enemy.GridPos);
-        KnockbackResult result = knockbackSystem.Resolve(enemy, direction, kickDefinition.KnockbackDistance);
+        KnockbackResult result = knockbackSystem.Resolve(user, enemy, direction, kickDefinition.KnockbackDistance);
         return new KnockbackPreviewData
         {
             TargetPos = enemy.GridPos,
@@ -73,15 +74,13 @@ public class KickAbility : Ability, IPreviewable, ITileReachQuery
         };
     }
 
-    private static bool IsValidEnemy(Unit user, AbilityTarget target)
+    private static bool IsValidUnitTarget(Unit user, AbilityTarget target)
     {
         if (target.Occupant is not Unit other || user == null)
         {
             return false;
         }
 
-        return other != user &&
-               other.Team != user.Team &&
-               other.healthComponent.CurrentHealth > 0;
+        return other != user && other.healthComponent.CurrentHealth > 0;
     }
 }

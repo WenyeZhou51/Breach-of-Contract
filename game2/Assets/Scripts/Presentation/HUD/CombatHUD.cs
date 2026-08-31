@@ -52,6 +52,7 @@ public class CombatHUD : MonoBehaviour
 
     public void HandleActiveUnitChanged(Unit unit)
     {
+        extraBoxesUnit = null;
         Refresh(playerController != null ? playerController.CurrentUnit : unit);
     }
 
@@ -63,21 +64,34 @@ public class CombatHUD : MonoBehaviour
         }
 
         RebuildExtraBoxes(unit);
+        UpdateChargeBadges(unit);
 
-        bool playerTurn = unit != null && unit.Team == Team.Player && !playerController.IsBusy && !unit.IsTurnComplete;
+        bool playerTurn = unit != null &&
+            (unit.Team == Team.Player || unit.IsControlled) &&
+            !playerController.IsBusy &&
+            !unit.IsTurnComplete;
         bool canMove = playerTurn && abilityValidator.CanUseAction(unit, AbilityCategory.Movement);
-        bool canAttack = playerTurn && abilityValidator.CanUseAction(unit, AbilityCategory.Attack);
+        bool canAttack = playerTurn &&
+            abilityValidator.CanUseAction(unit, AbilityCategory.Attack) &&
+            abilityValidator.CanAffordWeaponAttack(unit);
         Ability armed = targetingSystem != null ? targetingSystem.CurrentAbility : null;
         bool targetingArmed = armed != null;
 
+        moveBox.SetVisible(canMove);
+        attackBox.SetVisible(canAttack);
+        endTurnBox.SetVisible(playerTurn);
         moveBox.SetState(canMove, playerTurn && !targetingArmed && canMove);
         attackBox.SetState(canAttack, playerTurn && armed is AttackAbility);
         endTurnBox.SetState(playerTurn, false);
 
         foreach (ActionBox extra in extraBoxes)
         {
-            bool canArm = playerTurn && extra.Ability != null && abilityValidator.CanUseAction(unit, extra.Ability.Category);
-            if (extra.Ability is HunkerDownAbility)
+            bool canArm = playerTurn &&
+                extra.Ability != null &&
+                abilityValidator.CanUseAction(unit, extra.Ability.Category) &&
+                abilityValidator.CanAfford(unit, extra.Ability) &&
+                HasRemainingUse(unit, extra);
+            if (extra.Ability is not ITileReachQuery)
             {
                 canArm = playerTurn && extra.Ability.CanExecute(unit, new AbilityTarget
                 {
@@ -86,8 +100,11 @@ public class CombatHUD : MonoBehaviour
                 });
             }
 
+            extra.SetVisible(canArm);
             extra.SetState(canArm, playerTurn && extra.Ability != null && extra.Ability == armed);
         }
+
+        ResizeRow();
     }
 
     private void BuildUi()
@@ -142,7 +159,8 @@ public class CombatHUD : MonoBehaviour
             return;
         }
 
-        if (unit == extraBoxesUnit && extraBoxes.Count == CountExtraAbilities(unit))
+        List<ExtraAction> extras = CollectExtraActions(unit);
+        if (unit == extraBoxesUnit && extraBoxes.Count == extras.Count)
         {
             return;
         }
@@ -157,20 +175,22 @@ public class CombatHUD : MonoBehaviour
         }
 
         int endTurnIndex = endTurnBox.Button.transform.GetSiblingIndex();
-        foreach (Ability ability in unit.Abilities)
+        foreach (ExtraAction extra in extras)
         {
-            if (ability is MoveAbility || ability is AttackAbility)
-            {
-                continue;
-            }
-
-            Ability captured = ability;
+            Ability captured = extra.Ability;
             ActionBox box = CreateActionBox(
                 actionRow,
-                ability.Name.ToUpperInvariant(),
-                IconFor(ability),
-                () => playerController.OnAbilitySelected(captured));
+                extra.Label,
+                extra.Icon,
+                () =>
+                {
+                    if (captured != null)
+                    {
+                        playerController.OnAbilitySelected(captured);
+                    }
+                });
             box.Ability = captured;
+            box.Equipment = extra.Equipment;
             box.Button.transform.SetSiblingIndex(endTurnIndex);
             endTurnIndex++;
             extraBoxes.Add(box);
@@ -194,21 +214,31 @@ public class CombatHUD : MonoBehaviour
 
     private void ResizeRow()
     {
-        int count = 3 + extraBoxes.Count;
-        actionRow.sizeDelta = new Vector2(count * 216f + (count - 1) * 12f, 118f);
+        int count = VisibleBoxCount();
+        actionRow.sizeDelta = new Vector2(Mathf.Max(1, count) * 216f + Mathf.Max(0, count - 1) * 12f, 118f);
     }
 
-    private static int CountExtraAbilities(Unit unit)
+    private int VisibleBoxCount()
     {
-        if (unit == null)
+        int count = 0;
+        if (moveBox != null && moveBox.IsVisible)
         {
-            return 0;
+            count++;
         }
 
-        int count = 0;
-        foreach (Ability ability in unit.Abilities)
+        if (attackBox != null && attackBox.IsVisible)
         {
-            if (ability is not MoveAbility && ability is not AttackAbility)
+            count++;
+        }
+
+        if (endTurnBox != null && endTurnBox.IsVisible)
+        {
+            count++;
+        }
+
+        for (int i = 0; i < extraBoxes.Count; i++)
+        {
+            if (extraBoxes[i].IsVisible)
             {
                 count++;
             }
@@ -217,8 +247,119 @@ public class CombatHUD : MonoBehaviour
         return count;
     }
 
-    private static HudIconType IconFor(Ability ability)
+    private static List<ExtraAction> CollectExtraActions(Unit unit)
     {
+        List<ExtraAction> extras = new List<ExtraAction>();
+        if (unit == null)
+        {
+            return extras;
+        }
+
+        HashSet<Ability> boxed = new HashSet<Ability>();
+        if (unit.Loadout != null)
+        {
+            foreach (Equipment equipment in unit.Loadout.Equipments)
+            {
+                if (equipment == null || equipment.Definition == null)
+                {
+                    continue;
+                }
+
+                bool grantedAny = false;
+                foreach (AbilityDefinition granted in equipment.Definition.GetGrantedAbilities())
+                {
+                    grantedAny = true;
+                    Ability ability = FindAbility(unit, granted);
+                    extras.Add(new ExtraAction(
+                        BoxLabel(ability, equipment),
+                        IconFor(ability, equipment),
+                        ability,
+                        equipment));
+                    if (ability != null)
+                    {
+                        boxed.Add(ability);
+                    }
+                }
+
+                if (!grantedAny)
+                {
+                    extras.Add(new ExtraAction(
+                        BoxLabel(null, equipment),
+                        IconFor(null, equipment),
+                        null,
+                        equipment));
+                }
+            }
+        }
+
+        foreach (Ability ability in unit.Abilities)
+        {
+            if (ability is MoveAbility || ability is AttackAbility || boxed.Contains(ability))
+            {
+                continue;
+            }
+
+            extras.Add(new ExtraAction(
+                BoxLabel(ability, null),
+                IconFor(ability, null),
+                ability,
+                null));
+        }
+
+        return extras;
+    }
+
+    private static Ability FindAbility(Unit unit, AbilityDefinition definition)
+    {
+        if (definition == null)
+        {
+            return null;
+        }
+
+        foreach (Ability ability in unit.Abilities)
+        {
+            if (ability.Definition == definition)
+            {
+                return ability;
+            }
+        }
+
+        return null;
+    }
+
+    private static string BoxLabel(Ability ability, Equipment equipment)
+    {
+        if (ability != null && !string.IsNullOrEmpty(ability.Name))
+        {
+            return ability.Name.ToUpperInvariant();
+        }
+
+        if (equipment != null &&
+            equipment.Definition != null &&
+            !string.IsNullOrEmpty(equipment.Definition.ItemName))
+        {
+            return equipment.Definition.ItemName.ToUpperInvariant();
+        }
+
+        return "ITEM";
+    }
+
+    private static HudIconType IconFor(Ability ability, Equipment equipment)
+    {
+        if (ability != null &&
+            ability.Definition != null &&
+            ability.Definition.HudIcon != HudIconType.Move)
+        {
+            return ability.Definition.HudIcon;
+        }
+
+        if (equipment != null &&
+            equipment.Definition != null &&
+            equipment.Definition.HudIcon != HudIconType.Move)
+        {
+            return equipment.Definition.HudIcon;
+        }
+
         if (ability is KickAbility)
         {
             return HudIconType.Kick;
@@ -232,6 +373,64 @@ public class CombatHUD : MonoBehaviour
         if (ability is GrenadeAbility)
         {
             return HudIconType.Grenade;
+        }
+
+        if (ability is GrappleAbility)
+        {
+            return HudIconType.Grapple;
+        }
+
+        if (ability is TeleGunAbility)
+        {
+            return HudIconType.TeleGun;
+        }
+
+        if (ability is FlashbangAbility)
+        {
+            return HudIconType.Flashbang;
+        }
+
+        if (ability is BackMortarAbility)
+        {
+            return HudIconType.BackMortar;
+        }
+
+        if (ability is ChronosphereAbility)
+        {
+            return HudIconType.Chronosphere;
+        }
+
+        if (ability is BeaconAbility)
+        {
+            return HudIconType.Beacon;
+        }
+
+        if (ability is ShockGrenadeAbility)
+        {
+            return HudIconType.Shock;
+        }
+
+        if (ability is PanicPlatingAbility)
+        {
+            return HudIconType.Armor;
+        }
+
+        if (ability is PsionicCoreAbility)
+        {
+            return HudIconType.Psionic;
+        }
+
+        if (ability is TileEffectAbility tileEffect &&
+            tileEffect.Definition is TileEffectAbilityDefinition tileDef &&
+            tileDef.Effect != null &&
+            tileDef.Effect.AppliesBurning)
+        {
+            return HudIconType.Fire;
+        }
+
+        if (ability is TileEffectAbility)
+        {
+            return HudIconType.Smoke;
         }
 
         return HudIconType.Equipment;
@@ -283,14 +482,77 @@ public class CombatHUD : MonoBehaviour
         iconRect.anchoredPosition = Vector2.zero;
 
         TMP_Text labelText = CreateLabel(box.transform, label);
+        TMP_Text chargeText = CreateChargeBadge(box.transform);
 
         return new ActionBox
         {
             Button = button,
             Background = background,
             Icon = icon,
-            Label = labelText
+            Label = labelText,
+            ChargeLabel = chargeText
         };
+    }
+
+    private static TMP_Text CreateChargeBadge(Transform parent)
+    {
+        GameObject textObject = new GameObject("Charges", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        textObject.transform.SetParent(parent, false);
+
+        TMP_Text text = textObject.GetComponent<TextMeshProUGUI>();
+        text.text = string.Empty;
+        text.fontSize = 20;
+        text.alignment = TextAlignmentOptions.TopRight;
+        text.color = LabelReady;
+        text.raycastTarget = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.fontStyle = FontStyles.Bold;
+        text.extraPadding = true;
+        text.overflowMode = TextOverflowModes.Overflow;
+        text.gameObject.SetActive(false);
+
+        RectTransform rect = text.rectTransform;
+        rect.anchorMin = new Vector2(1f, 1f);
+        rect.anchorMax = new Vector2(1f, 1f);
+        rect.pivot = new Vector2(1f, 1f);
+        rect.sizeDelta = new Vector2(40f, 28f);
+        rect.anchoredPosition = new Vector2(-10f, -8f);
+        return text;
+    }
+
+    private void UpdateChargeBadges(Unit unit)
+    {
+        foreach (ActionBox extra in extraBoxes)
+        {
+            extra.SetCharges(RemainingUses(unit, extra));
+        }
+    }
+
+    private static bool HasRemainingUse(Unit unit, ActionBox box)
+    {
+        Equipment equipment = box.Equipment ?? FindGrantingEquipment(unit, box.Ability);
+        return equipment == null || equipment.HasRemainingUse;
+    }
+
+    private static int RemainingUses(Unit unit, ActionBox box)
+    {
+        Equipment equipment = box.Equipment ?? FindGrantingEquipment(unit, box.Ability);
+        if (equipment == null || !equipment.HasUseLimit)
+        {
+            return 0;
+        }
+
+        return equipment.RemainingUses;
+    }
+
+    private static Equipment FindGrantingEquipment(Unit unit, Ability ability)
+    {
+        if (unit == null || unit.Loadout == null || ability == null || ability.Definition == null)
+        {
+            return null;
+        }
+
+        return unit.Loadout.FindEquipmentGranting(ability.Definition);
     }
 
     private static TMP_Text CreateLabel(Transform parent, string content)
@@ -304,7 +566,7 @@ public class CombatHUD : MonoBehaviour
         text.alignment = TextAlignmentOptions.Center;
         text.color = LabelReady;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         text.fontStyle = FontStyles.Bold;
         text.characterSpacing = 2f;
         text.extraPadding = true;
@@ -333,13 +595,41 @@ public class CombatHUD : MonoBehaviour
         canvasGroup.blocksRaycasts = false;
     }
 
+    private readonly struct ExtraAction
+    {
+        public readonly string Label;
+        public readonly HudIconType Icon;
+        public readonly Ability Ability;
+        public readonly Equipment Equipment;
+
+        public ExtraAction(string label, HudIconType icon, Ability ability, Equipment equipment)
+        {
+            Label = label;
+            Icon = icon;
+            Ability = ability;
+            Equipment = equipment;
+        }
+    }
+
     private sealed class ActionBox
     {
         public Button Button;
         public HudRoundedRect Background;
         public HudVectorIcon Icon;
         public TMP_Text Label;
+        public TMP_Text ChargeLabel;
         public Ability Ability;
+        public Equipment Equipment;
+
+        public bool IsVisible => Button != null && Button.gameObject.activeSelf;
+
+        public void SetVisible(bool visible)
+        {
+            if (Button != null)
+            {
+                Button.gameObject.SetActive(visible);
+            }
+        }
 
         public void SetState(bool enabled, bool armed)
         {
@@ -347,6 +637,25 @@ public class CombatHUD : MonoBehaviour
             Background.color = !enabled ? BoxDisabled : armed ? BoxArmed : BoxReady;
             Icon.color = enabled ? IconReady : IconDisabled;
             Label.color = enabled ? LabelReady : LabelDisabled;
+            if (ChargeLabel != null)
+            {
+                ChargeLabel.color = enabled ? LabelReady : LabelDisabled;
+            }
+        }
+
+        public void SetCharges(int charges)
+        {
+            if (ChargeLabel == null)
+            {
+                return;
+            }
+
+            bool show = charges > 0;
+            ChargeLabel.gameObject.SetActive(show);
+            if (show)
+            {
+                ChargeLabel.text = charges.ToString();
+            }
         }
     }
 }

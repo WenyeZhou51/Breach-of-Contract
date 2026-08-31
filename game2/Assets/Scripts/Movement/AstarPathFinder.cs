@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
-using static UnityEngine.RuleTile.TilingRuleOutput;
 
 public class AstarPathFinder
 {
@@ -19,6 +17,11 @@ public class AstarPathFinder
     }
 
     public List<Vector3Int> FindPath(Vector3Int start, Vector3Int end)
+    {
+        return FindPath(start, end, null, false, 0);
+    }
+
+    public List<Vector3Int> FindPath(Vector3Int start, Vector3Int end, Unit mover, bool flying, int flyExpand)
     {
         open.Clear();
         closed.Clear();
@@ -58,12 +61,12 @@ public class AstarPathFinder
 
             foreach (Vector3Int neighbour in neighbours)
             {
-                if (closed.Contains(neighbour) || !gridData.IsWalkable(neighbour))
+                if (closed.Contains(neighbour) || !CanExplore(neighbour, end, mover, flying, flyExpand))
                 {
                     continue;
                 }
 
-                if (IsDiagonal(currentNode.pos, neighbour))
+                if (!flying && IsDiagonal(currentNode.pos, neighbour))
                 {
                     if (IsCornerBlocked(currentNode.pos, neighbour))
                     {
@@ -94,6 +97,26 @@ public class AstarPathFinder
             }
         }
         return new List<Vector3Int>();
+    }
+
+    private bool CanExplore(Vector3Int pos, Vector3Int end, Unit mover, bool flying, int flyExpand)
+    {
+        if (!flying)
+        {
+            return gridData.IsWalkable(pos);
+        }
+
+        if (!gridData.IsInExpandedBounds(pos, flyExpand))
+        {
+            return false;
+        }
+
+        if (pos == end)
+        {
+            return gridData.CanLand(pos, mover);
+        }
+
+        return true;
     }
 
     private bool IsDiagonal(Vector3Int a, Vector3Int b)

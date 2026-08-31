@@ -14,6 +14,7 @@ public class MixamoModelProcessor : AssetPostprocessor
     }
 
     private static readonly List<string> pendingExtraction = new List<string>();
+    private static readonly HashSet<string> forcedThisSession = new HashSet<string>();
     private static bool ensureScheduled;
     private static bool ensuring;
 
@@ -87,7 +88,10 @@ public class MixamoModelProcessor : AssetPostprocessor
 
                 string folder = TexturesFolderFor(modelPath);
                 ImportAndFixTextures(folder);
-                AssetDatabase.ImportAsset(modelPath, ImportAssetOptions.ForceUpdate);
+                if (forcedThisSession.Add(modelPath))
+                {
+                    AssetDatabase.ImportAsset(modelPath, ImportAssetOptions.ForceUpdate);
+                }
             }
         }
         finally

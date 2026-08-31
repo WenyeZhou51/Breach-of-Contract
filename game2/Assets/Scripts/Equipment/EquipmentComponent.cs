@@ -4,12 +4,10 @@ public class EquipmentComponent
 {
     private readonly List<Augmentation> augmentations = new List<Augmentation>();
     private readonly List<Equipment> equipments = new List<Equipment>();
-    private readonly List<Consumable> consumables = new List<Consumable>();
 
     public Weapon Weapon { get; private set; }
     public IReadOnlyList<Augmentation> Augmentations => augmentations;
     public IReadOnlyList<Equipment> Equipments => equipments;
-    public IReadOnlyList<Consumable> Consumables => consumables;
 
     public void SetWeapon(Weapon weapon)
     {
@@ -37,26 +35,49 @@ public class EquipmentComponent
         return equipment != null && equipments.Remove(equipment);
     }
 
-    public void AddConsumable(Consumable consumable)
+    public bool HasEquipment(EquipmentDefinition definition)
     {
-        if (consumable != null)
+        if (definition == null)
         {
-            consumables.Add(consumable);
+            return false;
         }
-    }
 
-    public bool RemoveConsumable(Consumable consumable)
-    {
-        return consumable != null && consumables.Remove(consumable);
-    }
-
-    public Consumable FindConsumableGranting(AbilityDefinition abilityDefinition)
-    {
-        foreach (Consumable consumable in consumables)
+        for (int i = 0; i < equipments.Count; i++)
         {
-            if (consumable.Grants(abilityDefinition))
+            if (equipments[i] != null && equipments[i].Definition == definition)
             {
-                return consumable;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public bool HasAugmentation(AugmentationDefinition definition)
+    {
+        if (definition == null)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < augmentations.Count; i++)
+        {
+            if (augmentations[i] != null && augmentations[i].Definition == definition)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public Equipment FindEquipmentGranting(AbilityDefinition abilityDefinition)
+    {
+        foreach (Equipment equipment in equipments)
+        {
+            if (equipment.Grants(abilityDefinition))
+            {
+                return equipment;
             }
         }
 

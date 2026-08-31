@@ -34,7 +34,7 @@
                     "initialStateCheck": true
                 },
                 {
-                    "name": "ManageUnits",
+                    "name": "CycleUnit",
                     "type": "Button",
                     "id": "0d6a7b3c-1800-4dce-a287-4d3d0810e35d",
                     "expectedControlType": "",
@@ -248,7 +248,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "ManageUnits",
+                    "action": "CycleUnit",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

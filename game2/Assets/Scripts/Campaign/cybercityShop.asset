@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca0100000000000000000000000000b8, type: 3}
+  m_Name: cybercityShop
+  m_EditorClassIdentifier: Assembly-CSharp::ShopDefinition
+  Weapons:
+  - {fileID: 11400000, guid: b802c0d8020000000000000000000411, type: 2}
+  - {fileID: 11400000, guid: b802c0d8020000000000000000000412, type: 2}
+  - {fileID: 11400000, guid: b802c0d8020000000000000000000413, type: 2}
+  - {fileID: 11400000, guid: b802c0d8020000000000000000000414, type: 2}
+  - {fileID: 11400000, guid: b802c0d8020000000000000000000415, type: 2}
+  - {fileID: 11400000, guid: b802c0d8020000000000000000000416, type: 2}
+  Stock:
+  - {fileID: 11400000, guid: 5d9f3b02c8e1507f0b2d4e6f8091a3c3, type: 2}
+  - {fileID: 11400000, guid: 833c4d5e6f708192a3b4c5d6e7f8091a, type: 2}
+  - {fileID: 11400000, guid: 844d5e6f708192a3b4c5d6e7f8091a2b, type: 2}
+  - {fileID: 11400000, guid: 6e0a4c13d9f261801c3e5f7092a4b4d4, type: 2}
+  - {fileID: 11400000, guid: ca0100000000000000000000000000f3, type: 2}
+  - {fileID: 11400000, guid: a701b0a7010000000000000000000121, type: 2}
+  - {fileID: 11400000, guid: a701b0a7010000000000000000000122, type: 2}
+  - {fileID: 11400000, guid: a701b0a7010000000000000000000123, type: 2}
+  - {fileID: 11400000, guid: a801c0b8010000000000000000000201, type: 2}
+  - {fileID: 11400000, guid: a801c0b8010000000000000000000202, type: 2}
+  - {fileID: 11400000, guid: a801c0b8010000000000000000000203, type: 2}
+  - {fileID: 11400000, guid: a801c0b8010000000000000000000204, type: 2}
+  - {fileID: 11400000, guid: a801c0b8010000000000000000000205, type: 2}
+  - {fileID: 11400000, guid: a801c0b8010000000000000000000206, type: 2}
+  - {fileID: 11400000, guid: e8a1b2c3d4e5f607a8b9c0d1e2f30604, type: 2}
+  - {fileID: 11400000, guid: e8a1b2c3d4e5f607a8b9c0d1e2f30605, type: 2}
+  - {fileID: 11400000, guid: e8a1b2c3d4e5f607a8b9c0d1e2f30606, type: 2}
+  - {fileID: 11400000, guid: e8a1b2c3d4e5f607a8b9c0d1e2f30601, type: 2}
+  - {fileID: 11400000, guid: e8a1b2c3d4e5f607a8b9c0d1e2f30602, type: 2}
+  - {fileID: 11400000, guid: e8a1b2c3d4e5f607a8b9c0d1e2f30603, type: 2}

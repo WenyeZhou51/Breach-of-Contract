@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca0100000000000000000000000000c1, type: 3}
+  m_Name: SectorSeven
+  m_EditorClassIdentifier: Assembly-CSharp::ContractDefinition
+  ContractName: Sector Seven Sweep
+  Client: Kadoma Holdings
+  Description: A mixed security detail - lancers, assault, a shield wall, and a sniper
+    - has occupied a Kadoma storage floor and stopped answering the radio. Clear the
+    floor. No survivors required, no questions asked.
+  Map: {fileID: 11400000, guid: a5617cba34e106d4cb9ee45eb55fafff, type: 2}
+  Encounter: {fileID: 11400000, guid: 1f448f63d6fd7944ab2515e126c390ab, type: 2}
+  GoldPerEnemy: 30

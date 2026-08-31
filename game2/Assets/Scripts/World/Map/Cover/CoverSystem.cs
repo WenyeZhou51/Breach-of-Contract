@@ -14,6 +14,51 @@ public class CoverSystem
         this.gridData = gridData;
     }
 
+    public OctDirection GetIncomingOctant(Vector3Int attacker, Vector3Int defender)
+    {
+        return GetIncomingDirection(GetIncomingAngle(attacker, defender));
+    }
+
+    public static OctDirection OctantFromFacing(Vector3Int facing)
+    {
+        int x = facing.x == 0 ? 0 : (facing.x > 0 ? 1 : -1);
+        int y = facing.y == 0 ? 0 : (facing.y > 0 ? 1 : -1);
+
+        return (x, y) switch
+        {
+            (1, 0) => OctDirection.E,
+            (1, 1) => OctDirection.NE,
+            (0, 1) => OctDirection.N,
+            (-1, 1) => OctDirection.NW,
+            (-1, 0) => OctDirection.W,
+            (-1, -1) => OctDirection.SW,
+            (0, -1) => OctDirection.S,
+            (1, -1) => OctDirection.SE,
+            _ => OctDirection.E
+        };
+    }
+
+    public static bool IsFrontOctant(OctDirection incoming, OctDirection facing)
+    {
+        return OctantDelta(incoming, facing) <= 1;
+    }
+
+    public static bool IsBackOctant(OctDirection incoming, OctDirection facing)
+    {
+        return OctantDelta(incoming, facing) >= 3;
+    }
+
+    private static int OctantDelta(OctDirection incoming, OctDirection facing)
+    {
+        int delta = Mathf.Abs((int)incoming - (int)facing);
+        if (delta > 4)
+        {
+            delta = 8 - delta;
+        }
+
+        return delta;
+    }
+
     public int CalculateDefenseBonus(Vector3Int attacker, Vector3Int defender)
     {
         float angle = GetIncomingAngle(attacker, defender);

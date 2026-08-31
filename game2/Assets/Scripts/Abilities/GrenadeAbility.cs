@@ -74,7 +74,7 @@ public class GrenadeAbility : Ability, IPreviewable, ITileReachQuery
             explosiveSystem.DetonateAllInArea(user, target.GridPos, grenadeDefinition.BlastRadius);
         }
 
-        equipmentSystem.ConsumeGranting(user, definition);
+        equipmentSystem.SpendUseGranting(user, definition);
         user.MarkAttacked();
     }
 
@@ -89,9 +89,6 @@ public class GrenadeAbility : Ability, IPreviewable, ITileReachQuery
 
     private bool HasRemainingCharge(Unit user)
     {
-        Consumable consumable = user != null && user.Loadout != null
-            ? user.Loadout.FindConsumableGranting(definition)
-            : null;
-        return consumable != null && consumable.Charges > 0;
+        return equipmentSystem.HasRemainingUse(user, definition);
     }
 }

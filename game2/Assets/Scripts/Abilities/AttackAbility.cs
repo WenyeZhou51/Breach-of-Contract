@@ -8,6 +8,9 @@ public class AttackAbility : Ability, IPreviewable, ITileReachQuery
     private readonly LOSSystem losSystem;
     private readonly GridGeometry gridGeometry;
     private readonly ExplosiveSystem explosiveSystem;
+    private readonly TileEffectSystem tileEffectSystem;
+    private readonly MovementSystem movementSystem;
+    private readonly KnockbackSystem knockbackSystem;
 
     public AttackAbility(
         AttackAbilityDefinition definition,
@@ -16,7 +19,10 @@ public class AttackAbility : Ability, IPreviewable, ITileReachQuery
         CombatExecutor combatExecutor,
         LOSSystem losSystem,
         GridGeometry gridGeometry,
-        ExplosiveSystem explosiveSystem) : base(definition)
+        ExplosiveSystem explosiveSystem,
+        TileEffectSystem tileEffectSystem,
+        MovementSystem movementSystem,
+        KnockbackSystem knockbackSystem) : base(definition)
     {
         this.abilityValidator = abilityValidator;
         this.combatResolver = combatResolver;
@@ -24,6 +30,9 @@ public class AttackAbility : Ability, IPreviewable, ITileReachQuery
         this.losSystem = losSystem;
         this.gridGeometry = gridGeometry;
         this.explosiveSystem = explosiveSystem;
+        this.tileEffectSystem = tileEffectSystem;
+        this.movementSystem = movementSystem;
+        this.knockbackSystem = knockbackSystem;
     }
 
     public override bool CanExecute(Unit user, AbilityTarget target)
@@ -31,11 +40,11 @@ public class AttackAbility : Ability, IPreviewable, ITileReachQuery
         return
             abilityValidator.IsAbilityAllowed(definition.Category) &&
             abilityValidator.CanUseAction(user, definition.Category) &&
+            abilityValidator.CanAfford(user, this) &&
             HasWeapon(user) &&
             IsTargetable(target) &&
             IsValidTarget(user, target) &&
-            InWeaponRange(user, target) &&
-            losSystem.HasLineOfSight(user.GridPos, target.GridPos);
+            CanReachTarget(user, target);
     }
 
     public bool HasWeapon(Unit user)
@@ -55,7 +64,7 @@ public class AttackAbility : Ability, IPreviewable, ITileReachQuery
 
     public bool IsValidTarget(Unit user, AbilityTarget target)
     {
-        if (explosiveSystem != null && explosiveSystem.HasExplosive(target.GridPos))
+        if (!IsCharge(user) && explosiveSystem != null && explosiveSystem.HasExplosive(target.GridPos))
         {
             return true;
         }
@@ -75,7 +84,12 @@ public class AttackAbility : Ability, IPreviewable, ITileReachQuery
             return false;
         }
 
-        return gridGeometry.Octile(user.GridPos, tile) <= user.EquippedWeapon.MaxRange &&
+        if (IsCharge(user))
+        {
+            return movementSystem.TryResolveCharge(user, tile, GetWeaponRange(user), out _);
+        }
+
+        return gridGeometry.Octile(user.GridPos, tile) <= GetWeaponRange(user) &&
                losSystem.HasLineOfSight(user.GridPos, tile);
     }
 
@@ -85,29 +99,33 @@ public class AttackAbility : Ability, IPreviewable, ITileReachQuery
                (explosiveSystem != null && explosiveSystem.HasExplosive(target.GridPos));
     }
 
-    public bool InWeaponRange(Unit user, AbilityTarget target)
-    {
-        float distance = gridGeometry.Octile(user.GridPos, target.GridPos);
-        return distance <= user.EquippedWeapon.MaxRange;
-    }
-
     public override void Execute(Unit user, AbilityTarget target)
     {
-        if (explosiveSystem != null && explosiveSystem.HasExplosive(target.GridPos))
+        if (IsCharge(user) &&
+            movementSystem.TryResolveCharge(user, target.GridPos, GetWeaponRange(user), out ChargeResult charge) &&
+            charge.Success)
+        {
+            movementSystem.CommitPath(user, charge.Path);
+        }
+
+        AttackResult attackResult;
+        if (!IsCharge(user) && explosiveSystem != null && explosiveSystem.HasExplosive(target.GridPos))
         {
             explosiveSystem.Detonate(user, target.GridPos);
+            attackResult = new AttackResult { Hit = true };
         }
         else
         {
-            combatExecutor.ExecuteAttack(user, target);
+            attackResult = combatExecutor.ExecuteAttack(user, target);
         }
 
+        ApplyWeaponKnockback(user, target, attackResult);
         user.MarkAttacked();
     }
 
     public IPreviewData GetPreview(Unit user, AbilityTarget target)
     {
-        if (explosiveSystem != null && explosiveSystem.HasExplosive(target.GridPos))
+        if (!IsCharge(user) && explosiveSystem != null && explosiveSystem.HasExplosive(target.GridPos))
         {
             return new AreaPreviewData
             {
@@ -116,6 +134,89 @@ public class AttackAbility : Ability, IPreviewable, ITileReachQuery
             };
         }
 
+        if (IsCharge(user) &&
+            movementSystem.TryResolveCharge(user, target.GridPos, GetWeaponRange(user), out ChargeResult charge) &&
+            charge.Success)
+        {
+            KnockbackResult knockback = PreviewKnockback(user, charge.Landing, target);
+            return new ChargePreviewData
+            {
+                Path = charge.Path,
+                TargetPos = target.GridPos,
+                KnockbackDestination = knockback.Target != null ? knockback.Destination : target.GridPos
+            };
+        }
+
+        if (GetKnockbackDistance(user) > 0)
+        {
+            KnockbackResult knockback = PreviewKnockback(user, user.GridPos, target);
+            return new KnockbackPreviewData
+            {
+                TargetPos = target.GridPos,
+                DestinationPos = knockback.Target != null ? knockback.Destination : target.GridPos,
+                LeftoverDamage = knockback.LeftoverDistance
+            };
+        }
+
         return combatResolver.PreviewAttack(user, target);
+    }
+
+    private bool CanReachTarget(Unit user, AbilityTarget target)
+    {
+        if (IsCharge(user))
+        {
+            return movementSystem.TryResolveCharge(user, target.GridPos, GetWeaponRange(user), out _);
+        }
+
+        float distance = gridGeometry.Octile(user.GridPos, target.GridPos);
+        return distance <= GetWeaponRange(user) && losSystem.HasLineOfSight(user.GridPos, target.GridPos);
+    }
+
+    private void ApplyWeaponKnockback(Unit user, AbilityTarget target, AttackResult attackResult)
+    {
+        int distance = GetKnockbackDistance(user);
+        if (distance <= 0 || !attackResult.Hit || attackResult.Immune || target.Occupant is not Unit victim)
+        {
+            return;
+        }
+
+        if (victim.healthComponent.CurrentHealth <= 0)
+        {
+            return;
+        }
+
+        Vector3Int direction = KnockbackSystem.DirectionBetween(user.GridPos, victim.GridPos);
+        KnockbackResult result = knockbackSystem.Resolve(user, victim, direction, distance);
+        knockbackSystem.Execute(user, result);
+    }
+
+    private KnockbackResult PreviewKnockback(Unit user, Vector3Int from, AbilityTarget target)
+    {
+        if (target.Occupant is not Unit victim)
+        {
+            return default;
+        }
+
+        Vector3Int direction = KnockbackSystem.DirectionBetween(from, victim.GridPos);
+        return knockbackSystem.Resolve(user, victim, direction, GetKnockbackDistance(user));
+    }
+
+    private static bool IsCharge(Unit user)
+    {
+        return user != null && user.EquippedWeapon != null && user.EquippedWeapon.IsCharge;
+    }
+
+    private static int GetKnockbackDistance(Unit user)
+    {
+        return user != null && user.EquippedWeapon != null
+            ? user.EquippedWeapon.KnockbackDistance
+            : 0;
+    }
+
+    private int GetWeaponRange(Unit user)
+    {
+        return tileEffectSystem != null
+            ? tileEffectSystem.GetWeaponRange(user)
+            : user.EquippedWeapon.MaxRange;
     }
 }

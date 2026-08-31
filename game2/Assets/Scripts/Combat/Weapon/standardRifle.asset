@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: standardRifle
   m_EditorClassIdentifier: Assembly-CSharp::WeaponDefinition
   baseDamage:
-    Min: 1
-    Max: 2
+    Min: 2
+    Max: 3
   baseAccuracy: 100
   maxRange: 5
   weaponAbilities:

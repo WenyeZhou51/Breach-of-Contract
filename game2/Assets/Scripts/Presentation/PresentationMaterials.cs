@@ -41,6 +41,7 @@ public static class PresentationMaterials
     private static Material sharedBorder;
     private static Material sharedFloor;
     private static Material sharedFloorSide;
+    private static Material sharedSelectionOutline;
     private static bool loggedMissingShader;
     private static bool loggedMissingStylisedShader;
 
@@ -315,6 +316,60 @@ public static class PresentationMaterials
         }
 
         return sharedFloorSide;
+    }
+
+    public static Material SelectionOutline()
+    {
+        if (sharedSelectionOutline != null)
+        {
+            return sharedSelectionOutline;
+        }
+
+        sharedSelectionOutline = CreateFromShader(
+            "Breach/SelectionOutline",
+            new Color(1f, 0.82f, 0.18f, 1f));
+        if (sharedSelectionOutline.HasProperty("_OutlineWidth"))
+        {
+            sharedSelectionOutline.SetFloat("_OutlineWidth", 0.038f);
+        }
+
+        return sharedSelectionOutline;
+    }
+
+    public static Material CreateHudHalftone(Color fill)
+    {
+        Material material = CreateFromShader("Breach/HudHalftone", fill);
+        if (material.HasProperty("_BaseColor"))
+        {
+            material.SetColor("_BaseColor", fill);
+        }
+
+        if (material.HasProperty("_InkColor"))
+        {
+            material.SetColor("_InkColor", new Color(0.04f, 0.05f, 0.08f, 1f));
+        }
+
+        if (material.HasProperty("_PaperColor"))
+        {
+            material.SetColor("_PaperColor", new Color(0.94f, 0.95f, 0.97f, 1f));
+        }
+
+        if (material.HasProperty("_DotScale"))
+        {
+            material.SetFloat("_DotScale", 7.5f);
+        }
+
+        if (material.HasProperty("_CornerRadius"))
+        {
+            material.SetFloat("_CornerRadius", 18f);
+        }
+
+        if (material.HasProperty("_OutlineWidth"))
+        {
+            material.SetFloat("_OutlineWidth", 5f);
+        }
+
+        return material;
     }
 
     public static Material CreateParticle(Color color)

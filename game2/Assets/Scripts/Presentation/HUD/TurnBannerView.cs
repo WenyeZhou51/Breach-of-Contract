@@ -5,29 +5,26 @@ using UnityEngine.UI;
 
 public class TurnBannerView : MonoBehaviour
 {
-    private static readonly Color FrameColor = new Color(0.05f, 0.05f, 0.07f, 0.92f);
-    private static readonly Color PlayerFill = new Color(0.1f, 0.28f, 0.56f, 1f);
-    private static readonly Color PlayerAccent = new Color(0.45f, 0.78f, 1f, 1f);
-    private static readonly Color PlayerIdle = new Color(0.08f, 0.12f, 0.2f, 0.78f);
-    private static readonly Color EnemyFill = new Color(0.52f, 0.1f, 0.12f, 1f);
-    private static readonly Color EnemyAccent = new Color(1f, 0.42f, 0.38f, 1f);
-    private static readonly Color EnemyIdle = new Color(0.18f, 0.07f, 0.08f, 0.78f);
+    private static readonly Color PlayerFill = new Color(0.16f, 0.42f, 0.92f, 1f);
+    private static readonly Color EnemyFill = new Color(0.86f, 0.16f, 0.2f, 1f);
+    private static readonly Vector2 RestPosition = new Vector2(0f, -22f);
 
     private CanvasGroup canvasGroup;
-    private HudRoundedRect playerFill;
-    private HudRoundedRect playerGlow;
-    private HudRoundedRect enemyFill;
-    private HudRoundedRect enemyGlow;
-    private TMP_Text playerLabel;
-    private TMP_Text enemyLabel;
-    private RectTransform playerPanel;
-    private RectTransform enemyPanel;
-    private Coroutine pulse;
+    private CanvasGroup bannerGroup;
+    private RectTransform bannerRect;
+    private HudHalftonePlate plate;
+    private Material plateMaterial;
+    private TMP_Text label;
+    private Coroutine replace;
+    private bool hasPhase;
+    private bool showingPlayer = true;
 
     public void Initialise()
     {
         BuildUi();
-        HandlePhaseChanged(true);
+        ApplyPhase(true);
+        hasPhase = true;
+        showingPlayer = true;
         Hide();
     }
 
@@ -45,27 +42,40 @@ public class TurnBannerView : MonoBehaviour
 
     public void HandlePhaseChanged(bool isPlayerPhase)
     {
-        if (playerFill == null)
+        if (label == null)
         {
             return;
         }
 
-        playerFill.color = isPlayerPhase ? PlayerFill : PlayerIdle;
-        playerGlow.color = isPlayerPhase ? new Color(PlayerAccent.r, PlayerAccent.g, PlayerAccent.b, 0.38f) : Color.clear;
-        playerLabel.color = isPlayerPhase ? Color.white : new Color(0.62f, 0.72f, 0.86f, 0.55f);
-        playerLabel.text = isPlayerPhase ? "PLAYER TURN" : "PLAYER";
-
-        enemyFill.color = isPlayerPhase ? EnemyIdle : EnemyFill;
-        enemyGlow.color = isPlayerPhase ? Color.clear : new Color(EnemyAccent.r, EnemyAccent.g, EnemyAccent.b, 0.4f);
-        enemyLabel.color = isPlayerPhase ? new Color(0.9f, 0.68f, 0.66f, 0.5f) : Color.white;
-        enemyLabel.text = isPlayerPhase ? "ENEMY" : "ENEMY TURN";
-
-        if (pulse != null)
+        if (!hasPhase)
         {
-            StopCoroutine(pulse);
+            ApplyPhase(isPlayerPhase);
+            hasPhase = true;
+            showingPlayer = isPlayerPhase;
+            return;
         }
 
-        pulse = StartCoroutine(PulseActive(isPlayerPhase));
+        if (showingPlayer == isPlayerPhase)
+        {
+            return;
+        }
+
+        if (replace != null)
+        {
+            StopCoroutine(replace);
+        }
+
+        replace = StartCoroutine(ReplacePhase(isPlayerPhase));
+    }
+
+    private void ApplyPhase(bool isPlayerPhase)
+    {
+        showingPlayer = isPlayerPhase;
+        label.text = isPlayerPhase ? "PLAYER TURN" : "ENEMY TURN";
+        if (plateMaterial != null && plateMaterial.HasProperty("_BaseColor"))
+        {
+            plateMaterial.SetColor("_BaseColor", isPlayerPhase ? PlayerFill : EnemyFill);
+        }
     }
 
     private void BuildUi()
@@ -92,144 +102,109 @@ public class TurnBannerView : MonoBehaviour
         canvasGroup.blocksRaycasts = false;
         canvasGroup.interactable = false;
 
-        GameObject root = new GameObject("Banner", typeof(RectTransform));
-        root.transform.SetParent(canvasObject.transform, false);
-        RectTransform rootRect = root.GetComponent<RectTransform>();
-        rootRect.anchorMin = new Vector2(0.5f, 1f);
-        rootRect.anchorMax = new Vector2(0.5f, 1f);
-        rootRect.pivot = new Vector2(0.5f, 1f);
-        rootRect.anchoredPosition = new Vector2(0f, -16f);
-        rootRect.sizeDelta = new Vector2(560f, 64f);
+        GameObject banner = new GameObject("Banner", typeof(RectTransform));
+        banner.transform.SetParent(canvasObject.transform, false);
+        bannerRect = banner.GetComponent<RectTransform>();
+        bannerRect.anchorMin = new Vector2(0.5f, 1f);
+        bannerRect.anchorMax = new Vector2(0.5f, 1f);
+        bannerRect.pivot = new Vector2(0.5f, 1f);
+        bannerRect.anchoredPosition = RestPosition;
+        bannerRect.sizeDelta = new Vector2(640f, 78f);
+        bannerGroup = banner.AddComponent<CanvasGroup>();
+        bannerGroup.blocksRaycasts = false;
 
-        CreateRect("Shadow", root.transform, new Vector2(4f, -5f), new Vector2(560f, 64f), new Color(0f, 0f, 0f, 0.45f), 20f);
-        CreateRect("Frame", root.transform, Vector2.zero, new Vector2(560f, 64f), FrameColor, 20f);
-        CreateRect("InnerLine", root.transform, Vector2.zero, new Vector2(548f, 52f), new Color(1f, 1f, 1f, 0.06f), 16f);
+        GameObject shadowObject = new GameObject("Shadow", typeof(RectTransform), typeof(CanvasRenderer));
+        shadowObject.transform.SetParent(banner.transform, false);
+        RectTransform shadowRect = shadowObject.GetComponent<RectTransform>();
+        shadowRect.anchorMin = Vector2.zero;
+        shadowRect.anchorMax = Vector2.one;
+        shadowRect.offsetMin = new Vector2(7f, -8f);
+        shadowRect.offsetMax = new Vector2(7f, -8f);
+        HudRoundedRect shadow = shadowObject.AddComponent<HudRoundedRect>();
+        shadow.raycastTarget = false;
+        shadow.color = new Color(0f, 0f, 0f, 0.5f);
+        shadow.CornerRadius = 20f;
 
-        playerPanel = CreateSide(
-            root.transform,
-            "PlayerSide",
-            new Vector2(-138f, 0f),
-            true,
-            out playerGlow,
-            out playerFill,
-            out playerLabel,
-            "PLAYER TURN",
-            PlayerFill,
-            PlayerAccent);
-
-        GameObject vsObject = new GameObject("Versus", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        vsObject.transform.SetParent(root.transform, false);
-        TMP_Text vsLabel = vsObject.GetComponent<TextMeshProUGUI>();
-        vsLabel.text = "VS";
-        vsLabel.fontSize = 16;
-        vsLabel.fontStyle = FontStyles.Bold;
-        vsLabel.alignment = TextAlignmentOptions.Center;
-        vsLabel.color = new Color(0.82f, 0.82f, 0.86f, 0.7f);
-        vsLabel.raycastTarget = false;
-        vsLabel.characterSpacing = 2f;
-        RectTransform vsRect = vsLabel.rectTransform;
-        vsRect.anchorMin = new Vector2(0.5f, 0.5f);
-        vsRect.anchorMax = new Vector2(0.5f, 0.5f);
-        vsRect.sizeDelta = new Vector2(48f, 40f);
-        vsRect.anchoredPosition = Vector2.zero;
-
-        enemyPanel = CreateSide(
-            root.transform,
-            "EnemySide",
-            new Vector2(138f, 0f),
-            false,
-            out enemyGlow,
-            out enemyFill,
-            out enemyLabel,
-            "ENEMY",
-            EnemyIdle,
-            EnemyAccent);
-    }
-
-    private static RectTransform CreateSide(
-        Transform parent,
-        string name,
-        Vector2 position,
-        bool accentOnLeft,
-        out HudRoundedRect glow,
-        out HudRoundedRect fill,
-        out TMP_Text label,
-        string text,
-        Color fillColor,
-        Color accent)
-    {
-        GameObject side = new GameObject(name, typeof(RectTransform));
-        side.transform.SetParent(parent, false);
-        RectTransform sideRect = side.GetComponent<RectTransform>();
-        sideRect.anchorMin = new Vector2(0.5f, 0.5f);
-        sideRect.anchorMax = new Vector2(0.5f, 0.5f);
-        sideRect.sizeDelta = new Vector2(248f, 48f);
-        sideRect.anchoredPosition = position;
-
-        glow = CreateRect("Glow", side.transform, Vector2.zero, new Vector2(256f, 56f), Color.clear, 18f);
-        fill = CreateRect("Fill", side.transform, Vector2.zero, new Vector2(248f, 48f), fillColor, 14f);
-        CreateRect("Accent", side.transform, new Vector2(accentOnLeft ? -114f : 114f, 0f), new Vector2(5f, 30f), accent, 3f);
+        GameObject plateObject = new GameObject("Plate", typeof(RectTransform), typeof(CanvasRenderer));
+        plateObject.transform.SetParent(banner.transform, false);
+        RectTransform plateRect = plateObject.GetComponent<RectTransform>();
+        plateRect.anchorMin = Vector2.zero;
+        plateRect.anchorMax = Vector2.one;
+        plateRect.offsetMin = Vector2.zero;
+        plateRect.offsetMax = Vector2.zero;
+        plate = plateObject.AddComponent<HudHalftonePlate>();
+        plate.raycastTarget = false;
+        plate.color = Color.white;
+        plateMaterial = PresentationMaterials.CreateHudHalftone(PlayerFill);
+        plate.material = plateMaterial;
 
         GameObject textObject = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        textObject.transform.SetParent(side.transform, false);
+        textObject.transform.SetParent(banner.transform, false);
         label = textObject.GetComponent<TextMeshProUGUI>();
-        label.text = text;
-        label.fontSize = 22;
+        label.text = "PLAYER TURN";
+        label.fontSize = 38;
         label.fontStyle = FontStyles.Bold;
         label.alignment = TextAlignmentOptions.Center;
         label.color = Color.white;
         label.raycastTarget = false;
         label.textWrappingMode = TextWrappingModes.NoWrap;
-        label.characterSpacing = 3.2f;
+        label.characterSpacing = 10f;
         label.extraPadding = true;
+        label.overflowMode = TextOverflowModes.Overflow;
         RectTransform textRect = label.rectTransform;
         textRect.anchorMin = Vector2.zero;
         textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = new Vector2(14f, 2f);
-        textRect.offsetMax = new Vector2(-14f, -2f);
-        return sideRect;
+        textRect.offsetMin = new Vector2(18f, 4f);
+        textRect.offsetMax = new Vector2(-18f, -6f);
     }
 
-    private static HudRoundedRect CreateRect(
-        string name,
-        Transform parent,
-        Vector2 position,
-        Vector2 size,
-        Color color,
-        float radius)
+    private IEnumerator ReplacePhase(bool isPlayerPhase)
     {
-        GameObject obj = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer));
-        obj.transform.SetParent(parent, false);
-        RectTransform rect = obj.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = size;
-        rect.anchoredPosition = position;
-        HudRoundedRect graphic = obj.AddComponent<HudRoundedRect>();
-        graphic.raycastTarget = false;
-        graphic.color = color;
-        graphic.CornerRadius = radius;
-        return graphic;
-    }
-
-    private IEnumerator PulseActive(bool isPlayerPhase)
-    {
-        RectTransform target = isPlayerPhase ? playerPanel : enemyPanel;
-        RectTransform other = isPlayerPhase ? enemyPanel : playerPanel;
-        other.localScale = Vector3.one;
-
+        Vector2 start = bannerRect.anchoredPosition;
         float elapsed = 0f;
-        const float duration = 0.22f;
-        while (elapsed < duration)
+        const float outDuration = 0.16f;
+        while (elapsed < outDuration)
         {
             elapsed += Time.unscaledDeltaTime;
-            float scale = 1f + Mathf.Sin(Mathf.Clamp01(elapsed / duration) * Mathf.PI) * 0.045f;
-            target.localScale = new Vector3(scale, scale, 1f);
+            float u = Mathf.Clamp01(elapsed / outDuration);
+            float eased = u * u;
+            bannerRect.anchoredPosition = start + new Vector2(0f, Mathf.Lerp(0f, 36f, eased));
+            bannerRect.localScale = new Vector3(1f, Mathf.Lerp(1f, 0.55f, eased), 1f);
+            bannerGroup.alpha = 1f - eased;
             yield return null;
         }
 
-        target.localScale = Vector3.one;
-        pulse = null;
+        ApplyPhase(isPlayerPhase);
+        bannerRect.anchoredPosition = RestPosition + new Vector2(0f, 32f);
+        bannerRect.localScale = new Vector3(1.04f, 0.7f, 1f);
+        bannerGroup.alpha = 0f;
+
+        elapsed = 0f;
+        const float inDuration = 0.28f;
+        while (elapsed < inDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float u = Mathf.Clamp01(elapsed / inDuration);
+            float back = EaseOutBack(u);
+            bannerRect.anchoredPosition = RestPosition + new Vector2(0f, Mathf.Lerp(32f, 0f, back));
+            float squash = 1f + Mathf.Sin(u * Mathf.PI) * 0.07f;
+            bannerRect.localScale = new Vector3(Mathf.Lerp(1.04f, 1f, back), squash, 1f);
+            bannerGroup.alpha = Mathf.Clamp01(u * 1.7f);
+            yield return null;
+        }
+
+        bannerRect.anchoredPosition = RestPosition;
+        bannerRect.localScale = Vector3.one;
+        bannerGroup.alpha = 1f;
+        replace = null;
+    }
+
+    private static float EaseOutBack(float t)
+    {
+        const float c1 = 1.70158f;
+        const float c3 = c1 + 1f;
+        float inv = t - 1f;
+        return 1f + c3 * inv * inv * inv + c1 * inv * inv;
     }
 
     private void Show()

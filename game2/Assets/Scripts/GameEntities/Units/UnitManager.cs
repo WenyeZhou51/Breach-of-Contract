@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using static UnityEngine.EventSystems.EventTrigger;
 
 public class UnitManager
 {
@@ -12,6 +11,7 @@ public class UnitManager
     private readonly UnitViewRegistry unitViewRegistry;
     private readonly MovementSystem movementSystem;
     private readonly TurnSystem turnSystem;
+    private readonly DecoySystem decoySystem;
 
     public event Action<List<Unit>> OnStartingRosterSpawned;
     public event Action<Unit> OnUnitSpawned;
@@ -24,7 +24,8 @@ public class UnitManager
         UnitRegistry unitRegistry,
         UnitViewRegistry unitViewRegistry,
         MovementSystem movementSystem,
-        TurnSystem turnSystem)
+        TurnSystem turnSystem,
+        DecoySystem decoySystem)
     {
         this.unitFactory = unitFactory;
         this.unitViewFactory = unitViewFactory;
@@ -33,6 +34,34 @@ public class UnitManager
         this.unitViewRegistry = unitViewRegistry;
         this.movementSystem = movementSystem;
         this.turnSystem = turnSystem;
+        this.decoySystem = decoySystem;
+    }
+
+    public void HandleDecoyRequested(Unit source, Vector3Int tile)
+    {
+        if (source == null)
+        {
+            return;
+        }
+
+        UnitSpawnData spawnData = new UnitSpawnData
+        {
+            Definition = source.Definition,
+            Name = source.Name + " Beacon",
+            MaxHealth = 1,
+            CurrentHealth = 1,
+            Vision = source.Vision,
+            Initiative = source.Initiative,
+            MovementRange = source.MovementRange,
+            Weapon = source.EquippedWeapon != null ? source.EquippedWeapon.Definition : null,
+            Capacity = 0,
+            IsDecoy = true
+        };
+
+        Unit decoy = SpawnUnit(spawnData, tile);
+        decoy.StartTurn();
+        turnSystem.AddUnit(decoy);
+        decoySystem.Register(decoy);
     }
     
     public void SpawnStartingRoster(IReadOnlyList<UnitSpawnData> roster, IReadOnlyList<Vector3Int> spawnPositions)
@@ -73,6 +102,7 @@ public class UnitManager
         if (view != null)
         {
             view.SetPosition(gridPos);
+            view.ApplySimFacing();
         }
     }
 
@@ -86,6 +116,7 @@ public class UnitManager
         view.Bind(unit);
 
         movementSystem.PlaceUnit(gridPos, unit);
+        view.ApplySimFacing();
         unitRegistry.AddUnit(unit.Team, unit);
         unitViewRegistry.AddUnitView(unit, view);
 
@@ -122,6 +153,12 @@ public class UnitManager
         {
             view.SlideTo(to);
         }
+    }
+
+    public void HandleUnitsSwapped(Unit a, Vector3Int fromA, Unit b, Vector3Int fromB)
+    {
+        HandleDisplacement(a, fromA, a != null ? a.GridPos : fromB);
+        HandleDisplacement(b, fromB, b != null ? b.GridPos : fromA);
     }
 
     public void HandleFallDeath(Unit unit, Vector3Int voidPos)

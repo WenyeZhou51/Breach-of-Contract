@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrenadeAbilityDefinition
   Category: 1
   AbilityName: GRENADE
+  HudIcon: 5
   ThrowRange: 5
   BlastRadius: 1
-  Damage: 2
+  Damage: 3
   DestroyCover: 1
   RequiresLineOfSight: 1

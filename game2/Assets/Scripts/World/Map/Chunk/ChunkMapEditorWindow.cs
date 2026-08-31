@@ -26,7 +26,7 @@ public class ChunkMapEditorWindow : EditorWindow
     private EncounterDefinition encounterDefinition;
 
     private Brush brush = Brush.Floor;
-    private int barrelDamage = 3;
+    private int barrelDamage = 4;
     private int barrelRadius = 1;
     private int cellSize = 22;
     private Vector2 scroll;
@@ -220,7 +220,7 @@ public class ChunkMapEditorWindow : EditorWindow
                 EditorGUI.DrawRect(cell, CellColor(x, y));
                 if (IsSpawn(x, y))
                 {
-                    EditorGUI.DrawRect(new Rect(cell.x + 2f, cell.y + 2f, 6f, 6f), new Color(1f, 0.85f, 0.2f, 1f));
+                    EditorGUI.DrawRect(new Rect(cell.x + 2f, cell.y + 2f, 6f, 6f), ChunkPreviewPalette.Spawn);
                 }
             }
         }
@@ -324,33 +324,7 @@ public class ChunkMapEditorWindow : EditorWindow
 
     private Color CellColor(int x, int y)
     {
-        TileDefinition tile = chunk.GetTile(x, y);
-        if (tile == null || tile.floor == null)
-        {
-            return new Color(0.12f, 0.12f, 0.13f, 1f);
-        }
-
-        if (tile.obstacle != null && tile.obstacle.explosive)
-        {
-            return new Color(0.92f, 0.42f, 0.12f, 1f);
-        }
-
-        if (tile.obstacle != null && tile.obstacle.blocksVision)
-        {
-            return new Color(0.28f, 0.28f, 0.3f, 1f);
-        }
-
-        if (tile.obstacle != null)
-        {
-            return new Color(0.45f, 0.52f, 0.28f, 1f);
-        }
-
-        if (tile.floor.movementCost > 1)
-        {
-            return new Color(0.25f, 0.48f, 0.82f, 1f);
-        }
-
-        return new Color(0.72f, 0.68f, 0.58f, 1f);
+        return ChunkPreviewPalette.CellColor(chunk, x, y);
     }
 
     private bool IsSpawn(int x, int y)

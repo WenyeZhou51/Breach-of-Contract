@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c03e507192b4d6f8a0c3e5f7294b6d8f, type: 3}
+  m_Name: PsionicCore
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
+  ItemName: Psionic Core
+  Description: Take control of a target enemy for one turn. 1 use per combat.
+  GrantedAbilities:
+  - {fileID: 11400000, guid: e8a1b2c3d4e5f607a8b9c0d1e2f30508, type: 2}
+  HudIcon: 21
+  Price: 30
+  UsesPerCombat: 1

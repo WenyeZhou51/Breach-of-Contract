@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca0100000000000000000000000000b7, type: 3}
+  m_Name: campaignSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CampaignSettingsDefinition
+  HealCost: 10
+  QuirkRemovalCost: 10
+  LoanPrincipal: 20
+  LoanPaymentPerDay: 4
+  LoanTermDays: 6
+  MaxLoans: 3
+  InvestmentPrincipal: 20
+  InvestmentPayoutPerDay: 4
+  InvestmentTermDays: 6
+  HireCost: 70
+  MaxDeployedUnits: 4
+  DailyShopOffers: 4
+  DailyWeaponOffers: 1
+  XpToReachLevel2: 10
+  XpGrowth: 1.4
+  XpPerKill: 1
+  XpPerMission: 2
+  QuirkChance: 0.2

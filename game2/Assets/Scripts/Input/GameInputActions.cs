@@ -120,7 +120,7 @@ public partial class @GameInputActions: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": true
                 },
                 {
-                    ""name"": ""ManageUnits"",
+                    ""name"": ""CycleUnit"",
                     ""type"": ""Button"",
                     ""id"": ""0d6a7b3c-1800-4dce-a287-4d3d0810e35d"",
                     ""expectedControlType"": """",
@@ -334,7 +334,7 @@ public partial class @GameInputActions: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""ManageUnits"",
+                    ""action"": ""CycleUnit"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -404,7 +404,7 @@ public partial class @GameInputActions: IInputActionCollection2, IDisposable
         m_GamePlay_MousePos = m_GamePlay.FindAction("MousePos", throwIfNotFound: true);
         m_GamePlay_Scroll = m_GamePlay.FindAction("Scroll", throwIfNotFound: true);
         m_GamePlay_MoveCamera = m_GamePlay.FindAction("Move Camera", throwIfNotFound: true);
-        m_GamePlay_ManageUnits = m_GamePlay.FindAction("ManageUnits", throwIfNotFound: true);
+        m_GamePlay_CycleUnit = m_GamePlay.FindAction("CycleUnit", throwIfNotFound: true);
         m_GamePlay_Pause = m_GamePlay.FindAction("Pause", throwIfNotFound: true);
         m_GamePlay_EndTurn = m_GamePlay.FindAction("End Turn", throwIfNotFound: true);
         m_GamePlay_LeftClick = m_GamePlay.FindAction("LeftClick", throwIfNotFound: true);
@@ -502,7 +502,7 @@ public partial class @GameInputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_GamePlay_MousePos;
     private readonly InputAction m_GamePlay_Scroll;
     private readonly InputAction m_GamePlay_MoveCamera;
-    private readonly InputAction m_GamePlay_ManageUnits;
+    private readonly InputAction m_GamePlay_CycleUnit;
     private readonly InputAction m_GamePlay_Pause;
     private readonly InputAction m_GamePlay_EndTurn;
     private readonly InputAction m_GamePlay_LeftClick;
@@ -533,9 +533,9 @@ public partial class @GameInputActions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @MoveCamera => m_Wrapper.m_GamePlay_MoveCamera;
         /// <summary>
-        /// Provides access to the underlying input action "GamePlay/ManageUnits".
+        /// Provides access to the underlying input action "GamePlay/CycleUnit".
         /// </summary>
-        public InputAction @ManageUnits => m_Wrapper.m_GamePlay_ManageUnits;
+        public InputAction @CycleUnit => m_Wrapper.m_GamePlay_CycleUnit;
         /// <summary>
         /// Provides access to the underlying input action "GamePlay/Pause".
         /// </summary>
@@ -595,9 +595,9 @@ public partial class @GameInputActions: IInputActionCollection2, IDisposable
             @MoveCamera.started += instance.OnMoveCamera;
             @MoveCamera.performed += instance.OnMoveCamera;
             @MoveCamera.canceled += instance.OnMoveCamera;
-            @ManageUnits.started += instance.OnManageUnits;
-            @ManageUnits.performed += instance.OnManageUnits;
-            @ManageUnits.canceled += instance.OnManageUnits;
+            @CycleUnit.started += instance.OnCycleUnit;
+            @CycleUnit.performed += instance.OnCycleUnit;
+            @CycleUnit.canceled += instance.OnCycleUnit;
             @Pause.started += instance.OnPause;
             @Pause.performed += instance.OnPause;
             @Pause.canceled += instance.OnPause;
@@ -636,9 +636,9 @@ public partial class @GameInputActions: IInputActionCollection2, IDisposable
             @MoveCamera.started -= instance.OnMoveCamera;
             @MoveCamera.performed -= instance.OnMoveCamera;
             @MoveCamera.canceled -= instance.OnMoveCamera;
-            @ManageUnits.started -= instance.OnManageUnits;
-            @ManageUnits.performed -= instance.OnManageUnits;
-            @ManageUnits.canceled -= instance.OnManageUnits;
+            @CycleUnit.started -= instance.OnCycleUnit;
+            @CycleUnit.performed -= instance.OnCycleUnit;
+            @CycleUnit.canceled -= instance.OnCycleUnit;
             @Pause.started -= instance.OnPause;
             @Pause.performed -= instance.OnPause;
             @Pause.canceled -= instance.OnPause;
@@ -911,12 +911,12 @@ public partial class @GameInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnMoveCamera(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "ManageUnits" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "CycleUnit" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnManageUnits(InputAction.CallbackContext context);
+        void OnCycleUnit(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "Pause" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

@@ -3,21 +3,33 @@ using UnityEngine;
 
 public class StartingRosterGenerator
 {
+    private const string GrappleAssetPath = "Assets/Scripts/Equipment/Grapple.asset";
+    private const string TeleGunAssetPath = "Assets/Scripts/Equipment/TeleGun.asset";
+
     private readonly UnitClassLibrary unitClassLibrary;
     private readonly UnitDataGenerator unitDataGenerator;
     private readonly EquipmentDefinition startingBootEquipment;
-    private readonly ConsumableDefinition startingGrenadeConsumable;
+    private readonly EquipmentDefinition startingGrenadeEquipment;
+    private readonly EquipmentDefinition startingGrappleEquipment;
+    private readonly EquipmentDefinition startingTeleGunEquipment;
+
+    private EquipmentDefinition runtimeGrapple;
+    private EquipmentDefinition runtimeTeleGun;
 
     public StartingRosterGenerator(
         UnitClassLibrary unitClassLibrary,
         UnitDataGenerator unitDataGenerator,
         EquipmentDefinition startingBootEquipment,
-        ConsumableDefinition startingGrenadeConsumable)
+        EquipmentDefinition startingGrenadeEquipment,
+        EquipmentDefinition startingGrappleEquipment,
+        EquipmentDefinition startingTeleGunEquipment)
     {
         this.unitClassLibrary = unitClassLibrary;
         this.unitDataGenerator = unitDataGenerator;
         this.startingBootEquipment = startingBootEquipment;
-        this.startingGrenadeConsumable = startingGrenadeConsumable;
+        this.startingGrenadeEquipment = startingGrenadeEquipment;
+        this.startingGrappleEquipment = startingGrappleEquipment;
+        this.startingTeleGunEquipment = startingTeleGunEquipment;
     }
 
     public IReadOnlyList<UnitSpawnData> GenerateStartingRoster(int count, int classMax)
@@ -81,10 +93,102 @@ public class StartingRosterGenerator
             spawnData.Equipments.Add(startingBootEquipment);
         }
 
-        if (rosterIndex == 1 && startingGrenadeConsumable != null)
+        if (rosterIndex == 1 && startingGrenadeEquipment != null)
         {
-            spawnData.Consumables.Add(startingGrenadeConsumable);
+            spawnData.Equipments.Add(startingGrenadeEquipment);
         }
+
+        if (rosterIndex == 2)
+        {
+            spawnData.Equipments.Add(ResolveGrapple());
+        }
+
+        if (rosterIndex == 3)
+        {
+            spawnData.Equipments.Add(ResolveTeleGun());
+        }
+    }
+
+    private EquipmentDefinition ResolveGrapple()
+    {
+        EquipmentDefinition authored = startingGrappleEquipment;
+#if UNITY_EDITOR
+        if (!HasGrantedAbility(authored))
+        {
+            authored = UnityEditor.AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(GrappleAssetPath);
+        }
+#endif
+        if (HasGrantedAbility(authored))
+        {
+            return authored;
+        }
+
+        runtimeGrapple ??= CreateRuntimeGrapple();
+        return runtimeGrapple;
+    }
+
+    private EquipmentDefinition ResolveTeleGun()
+    {
+        EquipmentDefinition authored = startingTeleGunEquipment;
+#if UNITY_EDITOR
+        if (!HasGrantedAbility(authored))
+        {
+            authored = UnityEditor.AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(TeleGunAssetPath);
+        }
+#endif
+        if (HasGrantedAbility(authored))
+        {
+            return authored;
+        }
+
+        runtimeTeleGun ??= CreateRuntimeTeleGun();
+        return runtimeTeleGun;
+    }
+
+    private static bool HasGrantedAbility(ItemDefinition item)
+    {
+        if (item == null)
+        {
+            return false;
+        }
+
+        foreach (AbilityDefinition ability in item.GetGrantedAbilities())
+        {
+            if (ability != null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static EquipmentDefinition CreateRuntimeGrapple()
+    {
+        GrappleAbilityDefinition ability = ScriptableObject.CreateInstance<GrappleAbilityDefinition>();
+        ability.Category = AbilityCategory.Free;
+        ability.AbilityName = "GRAPPLE";
+        ability.Range = 5;
+
+        EquipmentDefinition equipment = ScriptableObject.CreateInstance<EquipmentDefinition>();
+        equipment.ItemName = "Grapple";
+        equipment.Description =
+            "One-shot free action. Pull an enemy up to 5 tiles away along a straight line to the tile in front of you. Blocked by walls and obstacles; void in front yanks them off the map.";
+        equipment.GrantedAbilities = new List<AbilityDefinition> { ability };
+        return equipment;
+    }
+
+    private static EquipmentDefinition CreateRuntimeTeleGun()
+    {
+        TeleGunAbilityDefinition ability = ScriptableObject.CreateInstance<TeleGunAbilityDefinition>();
+        ability.Category = AbilityCategory.Free;
+        ability.AbilityName = "TELE-GUN";
+
+        EquipmentDefinition equipment = ScriptableObject.CreateInstance<EquipmentDefinition>();
+        equipment.ItemName = "Tele-gun";
+        equipment.Description = "Free action. Infinite range, line of sight required. Swap places with the hit target.";
+        equipment.GrantedAbilities = new List<AbilityDefinition> { ability };
+        return equipment;
     }
 
     private UnitDefinition GetRandomEligibleClass(Dictionary<UnitDefinition, int> numGeneratedClasses, int classMax)

@@ -14,6 +14,8 @@ public class UnitAnimationDriver : MonoBehaviour
         public AnimationClip Death;
         public AnimationClip Kick;
         public AnimationClip Throw;
+        public AnimationClip Grapple;
+        public AnimationClip Melee;
     }
 
     private Animator animator;
@@ -121,6 +123,16 @@ public class UnitAnimationDriver : MonoBehaviour
     public void PlayThrow()
     {
         PlayAction(clips.Throw != null ? clips.Throw : clips.Shoot);
+    }
+
+    public void PlayGrapple()
+    {
+        PlayAction(clips.Grapple);
+    }
+
+    public void PlayMelee()
+    {
+        PlayAction(clips.Melee != null ? clips.Melee : clips.Kick);
     }
 
     public void PlayDeath()
@@ -300,6 +312,16 @@ public class UnitAnimationDriver : MonoBehaviour
         if (clip == clips.Throw)
         {
             return settings.throwPlaybackSpeed;
+        }
+
+        if (clip == clips.Grapple)
+        {
+            return settings.grapplePlaybackSpeed;
+        }
+
+        if (clip == clips.Melee)
+        {
+            return settings.meleePlaybackSpeed;
         }
 
         if (clip == clips.Hunker)

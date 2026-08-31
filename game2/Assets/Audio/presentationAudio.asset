@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa0100000000000000000000000000a7, type: 3}
+  m_Name: presentationAudio
+  m_EditorClassIdentifier: Assembly-CSharp::PresentationAudioLibrary
+  Shoot: {fileID: 8300000, guid: 7c3e1a9b4d2f6801ae5c90b3d4e6f718, type: 3}
+  Kick: {fileID: 8300000, guid: 9e503c1d6f418023c07e12d5f608193a, type: 3}
+  Run: {fileID: 8300000, guid: 8d4f2b0c5e307912bf6d01c4e5f70829, type: 3}
+  Explode: {fileID: 8300000, guid: a0614d2e70529134d18f23e607192a4b, type: 3}
+  MoneyCollect: {fileID: 8300000, guid: b1725e3f8163a245e29034f7182a3b5c, type: 3}
+  MoneySpent: {fileID: 8300000, guid: c2836f409274b356f3a14508293b4c6d, type: 3}

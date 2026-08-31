@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class Weapon
@@ -9,6 +8,11 @@ public class Weapon
     public int BaseAccuracy => Definition.baseAccuracy;
 
     public int MaxRange => Definition.maxRange;
+    public bool IsMelee => Definition != null && Definition.isMelee;
+    public bool EndsTurn => Definition == null || !Definition.doesNotEndTurn;
+    public int ActionPointCost => Definition != null ? Mathf.Max(1, Definition.actionPointCost) : 1;
+    public int KnockbackDistance => Definition != null ? Mathf.Max(0, Definition.knockbackDistance) : 0;
+    public bool IsCharge => Definition != null && Definition.isCharge;
 
     public Weapon(WeaponDefinition definition)
     {
@@ -17,11 +21,24 @@ public class Weapon
 
     public IEnumerable<AbilityDefinition> GetAbilities()
     {
-        return Definition.weaponAbilities;
+        if (Definition.weaponAbilities == null)
+        {
+            yield break;
+        }
+
+        foreach (AbilityDefinition ability in Definition.weaponAbilities)
+        {
+            yield return ability;
+        }
     }
 
     public int GetRangeMod(float distance)
     {
+        if (Definition.rangeBands == null)
+        {
+            return 0;
+        }
+
         foreach (var band in Definition.rangeBands)
         {
             if (distance >= band.minDistance &&
@@ -36,6 +53,11 @@ public class Weapon
 
     public float GetDamageMulti(float distance)
     {
+        if (Definition.rangeBands == null)
+        {
+            return 1f;
+        }
+
         foreach (var band in Definition.rangeBands)
         {
             if (distance >= band.minDistance &&

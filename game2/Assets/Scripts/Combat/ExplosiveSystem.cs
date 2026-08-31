@@ -9,7 +9,7 @@ public class ExplosiveSystem
     private readonly ObstacleSystem obstacleSystem;
     private readonly HashSet<Vector3Int> detonating = new HashSet<Vector3Int>();
 
-    public event Action<Unit, Vector3Int> BarrelDetonated;
+    public event Action<Unit, Vector3Int, IReadOnlyList<Vector3Int>> BarrelDetonated;
 
     public ExplosiveSystem(
         GridGeometry gridGeometry,
@@ -62,9 +62,10 @@ public class ExplosiveSystem
 
         int damage = Mathf.Max(0, barrel.explosionDamage);
         int radius = Mathf.Max(0, barrel.explosionRadius);
+        List<Vector3Int> tiles = areaEffectSystem.GetAffectedTiles(pos, radius);
 
         obstacleSystem.DestroyObstacle(pos);
-        BarrelDetonated?.Invoke(source, pos);
+        BarrelDetonated?.Invoke(source, pos, tiles);
 
         if (damage > 0 || radius >= 0)
         {

@@ -5,8 +5,10 @@ using UnityEngine;
 public class HealthPipView : MonoBehaviour
 {
     private static Sprite pipSprite;
+    private static Sprite actionDotSprite;
 
     private readonly List<SpriteRenderer> pips = new List<SpriteRenderer>();
+    private readonly List<SpriteRenderer> actionDots = new List<SpriteRenderer>();
 
     private Unit unit;
     private Transform pipRoot;
@@ -42,6 +44,9 @@ public class HealthPipView : MonoBehaviour
         EnsureRoot();
         Rebuild(unit.healthComponent.CurrentHealth);
         unit.healthComponent.Damaged += HandleDamaged;
+        unit.healthComponent.Healed += HandleHealed;
+        unit.healthComponent.MaxHealthChanged += HandleMaxHealthChanged;
+        unit.ActionPointsChanged += HandleActionPointsChanged;
     }
 
     private void LateUpdate()
@@ -77,8 +82,29 @@ public class HealthPipView : MonoBehaviour
         if (unit != null)
         {
             unit.healthComponent.Damaged -= HandleDamaged;
+            unit.healthComponent.Healed -= HandleHealed;
+            unit.healthComponent.MaxHealthChanged -= HandleMaxHealthChanged;
+            unit.ActionPointsChanged -= HandleActionPointsChanged;
             unit = null;
         }
+    }
+
+    private void HandleHealed(int previous, int current)
+    {
+        Rebuild(current);
+    }
+
+    private void HandleMaxHealthChanged()
+    {
+        if (unit != null)
+        {
+            Rebuild(unit.healthComponent.CurrentHealth);
+        }
+    }
+
+    private void HandleActionPointsChanged()
+    {
+        RefreshActionDots();
     }
 
     private void HandleDamaged(int previous, int current)
@@ -94,8 +120,8 @@ public class HealthPipView : MonoBehaviour
     private IEnumerator PlayLoss(int previous, int current)
     {
         UnitView view = GetComponent<UnitView>();
-        float delay = view != null && view.AnimationSettings != null
-            ? view.AnimationSettings.impactFeedbackDelaySeconds
+        float delay = view != null
+            ? view.ResolveImpactFeedbackDelay()
             : impactDelaySeconds;
         yield return new WaitForSeconds(delay);
 
@@ -175,6 +201,7 @@ public class HealthPipView : MonoBehaviour
         }
 
         pipSprite ??= CreatePipSprite();
+        actionDotSprite ??= CreateDotSprite();
 
         GameObject root = new GameObject("HealthPips");
         root.transform.SetParent(transform, false);
@@ -212,6 +239,59 @@ public class HealthPipView : MonoBehaviour
             renderer.enabled = i < currentHealth;
             pips.Add(renderer);
         }
+
+        RebuildActionDots(startX + Mathf.Max(0, max) * (width + gap) - gap + 0.08f);
+    }
+
+    private void RebuildActionDots(float startX)
+    {
+        ClearActionDots();
+        if (unit == null || pipRoot == null || !ShowsActionPoints(unit))
+        {
+            return;
+        }
+
+        const float size = 0.07f;
+        const float gap = 0.04f;
+        int max = Mathf.Max(0, unit.MaxActionPoints);
+        for (int i = 0; i < max; i++)
+        {
+            GameObject dotObject = new GameObject("ActionDot_" + i);
+            dotObject.transform.SetParent(pipRoot, false);
+            dotObject.transform.localPosition = new Vector3(startX + i * (size + gap), 0f, 0f);
+            dotObject.transform.localScale = new Vector3(size, size, 1f);
+
+            SpriteRenderer renderer = dotObject.AddComponent<SpriteRenderer>();
+            renderer.sprite = actionDotSprite;
+            renderer.sortingOrder = 40;
+            actionDots.Add(renderer);
+        }
+
+        RefreshActionDots();
+    }
+
+    private void RefreshActionDots()
+    {
+        if (unit == null)
+        {
+            return;
+        }
+
+        int remaining = Mathf.Clamp(unit.RemainingActionPoints, 0, actionDots.Count);
+        Color ready = new Color(1f, 1f, 1f, 0.55f);
+        Color spent = new Color(1f, 1f, 1f, 0.16f);
+        for (int i = 0; i < actionDots.Count; i++)
+        {
+            if (actionDots[i] != null)
+            {
+                actionDots[i].color = i < remaining ? ready : spent;
+            }
+        }
+    }
+
+    private static bool ShowsActionPoints(Unit unit)
+    {
+        return unit.Team == Team.Player || unit.IsControlled;
     }
 
     private void ClearPips()
@@ -225,6 +305,20 @@ public class HealthPipView : MonoBehaviour
         }
 
         pips.Clear();
+        ClearActionDots();
+    }
+
+    private void ClearActionDots()
+    {
+        for (int i = 0; i < actionDots.Count; i++)
+        {
+            if (actionDots[i] != null)
+            {
+                Destroy(actionDots[i].gameObject);
+            }
+        }
+
+        actionDots.Clear();
     }
 
     private static Sprite CreatePipSprite()
@@ -242,6 +336,32 @@ public class HealthPipView : MonoBehaviour
             {
                 bool edge = x == 0 || y == 0 || x == size - 1 || y == size - 1;
                 texture.SetPixel(x, y, edge ? new Color(1f, 1f, 1f, 0.35f) : Color.white);
+            }
+        }
+
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 16f);
+    }
+
+    private static Sprite CreateDotSprite()
+    {
+        const int size = 16;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+
+        float center = (size - 1) * 0.5f;
+        float radius = size * 0.5f - 0.6f;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = x - center;
+                float dy = y - center;
+                float distance = Mathf.Sqrt(dx * dx + dy * dy);
+                texture.SetPixel(x, y, distance <= radius ? Color.white : Color.clear);
             }
         }
 

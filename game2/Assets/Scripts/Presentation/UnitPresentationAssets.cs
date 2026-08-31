@@ -24,7 +24,10 @@ public static class UnitPresentationAssets
                 Shoot = LoadClip(PlayerFolder + "Firing Rifle.fbx"),
                 Hunker = LoadClip(PlayerFolder + "Hunker down.fbx"),
                 Hit = LoadClip(PlayerFolder + "Hit.fbx"),
-                Death = LoadClip(PlayerFolder + "Death.fbx")
+                Death = LoadClip(PlayerFolder + "Death.fbx"),
+                Kick = LoadClip(PlayerFolder + "The boot.fbx"),
+                Throw = LoadClip(PlayerFolder + "Toss Grenade.fbx"),
+                Grapple = LoadClip(PlayerFolder + "Grapple.fbx")
             };
         }
 
@@ -34,7 +37,8 @@ public static class UnitPresentationAssets
             Walk = LoadClip(EnemyFolder + "Run.fbx"),
             Shoot = LoadClip(EnemyFolder + "Firing Rifle.fbx"),
             Hit = LoadClip(EnemyFolder + "Hit.fbx"),
-            Death = LoadClip(EnemyFolder + "Death.fbx")
+            Death = LoadClip(EnemyFolder + "Death.fbx"),
+            Melee = LoadClip(EnemyFolder + "Melee.fbx")
         };
     }
 

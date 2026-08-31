@@ -1,10 +1,5 @@
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Runtime.InteropServices.WindowsRuntime;
-using UnityEditor.Tilemaps;
 using UnityEngine;
-using UnityEngine.UIElements;
-using static UnityEditor.PlayerSettings;
 
 public class GridRegistry
 {
@@ -100,6 +95,60 @@ public class GridRegistry
             return false;
         }
         return !tileData.BlocksMovement;
+    }
+
+    public bool CanLand(Vector3Int pos, GameEntity mover)
+    {
+        if (!tiles.TryGetValue(pos, out TileData tileData))
+        {
+            return false;
+        }
+
+        if (tileData.Obstacle != null &&
+            tileData.Obstacle.definition != null &&
+            tileData.Obstacle.definition.blocksMovement)
+        {
+            return false;
+        }
+
+        return tileData.Occupant == null || tileData.Occupant == mover;
+    }
+
+    public bool TryGetBounds(out Vector3Int min, out Vector3Int max)
+    {
+        min = Vector3Int.zero;
+        max = Vector3Int.zero;
+        bool any = false;
+
+        foreach (Vector3Int pos in tiles.Keys)
+        {
+            if (!any)
+            {
+                min = pos;
+                max = pos;
+                any = true;
+                continue;
+            }
+
+            min = Vector3Int.Min(min, pos);
+            max = Vector3Int.Max(max, pos);
+        }
+
+        return any;
+    }
+
+    public bool IsInExpandedBounds(Vector3Int pos, int expand)
+    {
+        if (!TryGetBounds(out Vector3Int min, out Vector3Int max))
+        {
+            return false;
+        }
+
+        int pad = Mathf.Max(0, expand);
+        return pos.x >= min.x - pad &&
+               pos.x <= max.x + pad &&
+               pos.y >= min.y - pad &&
+               pos.y <= max.y + pad;
     }
 
     public bool IsTransparent(Vector3Int pos)

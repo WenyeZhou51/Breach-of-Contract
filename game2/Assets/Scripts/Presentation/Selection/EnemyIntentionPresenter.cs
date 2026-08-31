@@ -96,6 +96,54 @@ public class EnemyIntentionPresenter
         visualiser.Clear();
     }
 
+    public void HandleStunChanged(Unit unit, bool stunned)
+    {
+        if (unit == null || unit.Team != Team.Enemy)
+        {
+            return;
+        }
+
+        if (inspected == unit)
+        {
+            Inspect(unit);
+            return;
+        }
+
+        if (hovered == unit)
+        {
+            ShowIntention(unit);
+        }
+    }
+
+    public void HandleHunkerChanged(Unit unit, bool _)
+    {
+        RefreshDisplayed();
+    }
+
+    public void HandleUnitMoved(Vector3Int from, Vector3Int to, Unit unit)
+    {
+        if (unit == null || unit.Team != Team.Player)
+        {
+            return;
+        }
+
+        RefreshDisplayed();
+    }
+
+    public void RefreshDisplayed()
+    {
+        if (hovered != null && hovered.Team == Team.Enemy && hovered.healthComponent.CurrentHealth > 0)
+        {
+            ShowIntention(hovered);
+            return;
+        }
+
+        if (inspected != null && inspected.Team == Team.Enemy && inspected.healthComponent.CurrentHealth > 0)
+        {
+            ShowIntention(inspected);
+        }
+    }
+
     private void ShowIntention(Unit unit)
     {
         visualiser.Show(intentionSystem.Preview(unit));

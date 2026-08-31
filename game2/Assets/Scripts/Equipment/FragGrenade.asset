@@ -9,11 +9,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d14f6182a3c5e7f9b1d4f6083a5c7e90, type: 3}
+  m_Script: {fileID: 11500000, guid: c03e507192b4d6f8a0c3e5f7294b6d8f, type: 3}
   m_Name: FragGrenade
-  m_EditorClassIdentifier: Assembly-CSharp::ConsumableDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
   ItemName: Frag Grenade
-  Description: Throw a 3x3 blast that deals 2 damage and destroys cover.
+  Description: Throw a 3x3 blast that deals 3 damage and destroys cover. 1 use per combat.
+  HudIcon: 5
+  Price: 20
   GrantedAbilities:
   - {fileID: 11400000, guid: 802c6e35f1b483023e507192b4c6d6f6, type: 2}
-  Charges: 1
+  UsesPerCombat: 1

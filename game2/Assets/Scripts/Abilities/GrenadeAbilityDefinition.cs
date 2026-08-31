@@ -5,7 +5,7 @@ public class GrenadeAbilityDefinition : AbilityDefinition
 {
     public int ThrowRange = 5;
     public int BlastRadius = 1;
-    public int Damage = 2;
+    public int Damage = 3;
     public bool DestroyCover = true;
     public bool RequiresLineOfSight = true;
 }

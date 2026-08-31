@@ -12,17 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f26f1943b85ff5479f794f3c5ecc5ab, type: 3}
   m_Name: RiotTrooper
   m_EditorClassIdentifier: Assembly-CSharp::UnitDefinition
-  ClassName: Riot Trooper
+  ClassName: Assault
   Team: 1
   MaxHealth:
-    Min: 3
-    Max: 3
+    Min: 4
+    Max: 4
   Vision:
     Min: 8
     Max: 8
   Initiative:
-    Min: 8
-    Max: 8
+    Min: 4
+    Max: 4
   MovementRange:
     Min: 5
     Max: 5
